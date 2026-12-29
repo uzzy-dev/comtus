@@ -114,7 +114,7 @@ export default function ModelPickerMenu({
                 </ModelGroup>
               )}
 
-              <ModelGroup title="Free — no setup needed">
+              <ModelGroup title="OpenRouter">
                 {CURATED_FREE_MODELS.map((m) => (
                   <ModelOption
                     key={m.id}

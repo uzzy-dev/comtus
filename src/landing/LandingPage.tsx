@@ -241,7 +241,7 @@ export default function LandingPage() {
                   <Link to="/studio" className="btn btn-primary btn-md landing-open-desk">Open the desk</Link>
                   <a className="landing-text-link" href="#try-the-desk">Try the notebook<ArrowDown size={ICON.lg} aria-hidden="true" /></a>
                 </div>
-                <p className="landing-hero-note">{trialEnabled() ? "Add your notes for up to three free trial questions. No provider setup. Network limits apply." : "Start with your material. Connect an AI model when you’re ready."}</p>
+                <p className="landing-hero-note">{trialEnabled() ? "Add your notes for up to three trial questions with Claude. No provider setup. Network limits apply." : "Start with your material. Hosted Claude is a one-time pass when you want careful answers."}</p>
               </div>
             </div>
           </div>
@@ -285,13 +285,16 @@ export default function LandingPage() {
 
         <section id="model-access" className="landing-section landing-container landing-access" aria-labelledby="landing-access-title">
           <div className="landing-section-heading" data-landing-reveal>
-            <h2 id="landing-access-title">A notebook here.<br /><em>AI on your terms.</em></h2>
-            <p>{trialEnabled() ? "After the trial, connect a model to keep asking questions and generating study material." : "Explore the desk, then connect a model when you are ready to ask questions or generate study material."}</p>
-            <Button variant="secondary" loading={connecting} onClick={() => void connectOpenRouter()}>Connect OpenRouter</Button>
+            <h2 id="landing-access-title">A notebook here.<br /><em>Claude when it counts.</em></h2>
+            <p>{trialEnabled() ? "After the trial, keep studying with a hosted Claude pass. OpenRouter and your own provider key stay available at the desk." : "Open the desk with your sources. Hosted Claude Opus 5.5 and Sonnet 5.5 are a one-time PayPal pass. OpenRouter and your own key stay available too."}</p>
+            <div className="landing-access-actions">
+              <Link to="/checkout" className="btn btn-primary btn-md">See study passes</Link>
+              <Button variant="secondary" loading={connecting} onClick={() => void connectOpenRouter()}>Connect OpenRouter</Button>
+            </div>
             {connectionError && <p className="landing-connection-error" role="alert">{connectionError}</p>}
           </div>
           <div className="landing-access-notes">
-            <div className="sheet-loose landing-access-note" data-landing-reveal><PlugsConnected size={ICON.xxl} weight="light" aria-hidden="true" /><h3>Choose how you connect.</h3><p>Connect your OpenRouter account, or add an existing provider key at the desk under <strong>AI{" "}Models</strong>. Free model availability and usage limits are set by the provider. Optional hosted access is also available there.</p></div>
+            <div className="sheet-loose landing-access-note" data-landing-reveal><PlugsConnected size={ICON.xxl} weight="light" aria-hidden="true" /><h3>Choose how you connect.</h3><p>Hosted Claude is the careful path for mock exams and hard topics. You can also connect OpenRouter, or add an existing provider key at the desk under <strong>AI{" "}Models</strong>. Provider limits still apply to those accounts.</p></div>
             <div className="sheet-loose landing-access-note" data-landing-reveal><HardDrives size={ICON.xxl} weight="light" aria-hidden="true" /><h3>Your notebook lives on your device.</h3><p>Comtus keeps your notebooks and imported material in local browser storage. When you use an AI feature, your question and relevant source text are sent to the model provider you choose.</p><Link to="/privacy" className="landing-text-link">Read how your data is handled</Link></div>
           </div>
         </section>
@@ -302,11 +305,12 @@ export default function LandingPage() {
           <div className="landing-section-heading" data-landing-reveal><h2 id="landing-faq-title">Good questions.<br /><em>Clear answers.</em></h2><p>Need a hand getting started? <Link to="/study-companion" className="landing-text-link">Read the study guide</Link> or <button type="button" className="landing-text-button" onClick={() => setOnboardingOpen(true)}>set up your desk</button>.</p></div>
           <div className="landing-faq-list">
             <details data-landing-reveal><summary>What can I bring into a notebook?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>You can import PDFs, Word documents, plain text and Markdown, paste your notes, or add a web link. Keep related materials together so your questions and practice stay connected to the same subject.</p></details>
-            <details data-landing-reveal><summary>Do I need an AI account to get started?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>You can open the desk and organise a notebook before connecting a model. {trialEnabled() && "With a source added, you can try a summary and practice questions in chat. "}For ongoing AI access, choose OpenRouter, your own provider key or a hosted pass in AI Models.</p></details>
+            <details data-landing-reveal><summary>What does Comtus cost?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>The notebook stays on your device and needs no Comtus account. Hosted Claude Opus 5.5 and Sonnet 5.5 are sold as one-time PayPal passes, starting at $5 for a first top-up. You can also connect OpenRouter or your own provider key in AI Models.</p></details>
+            <details data-landing-reveal><summary>Do I need an AI account to get started?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>You can open the desk and organise a notebook before connecting a model. {trialEnabled() && "With a source added, you can try a summary and practice questions in chat. "}For ongoing AI access, choose a hosted Claude pass, OpenRouter, or your own provider key in AI Models.</p></details>
             <details data-landing-reveal><summary>How do I check an answer?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Follow an answer’s citations to the supporting text in your sources. AI can still make mistakes, so check important claims against the original material. Your source is always part of the study process.</p></details>
             <details data-landing-reveal><summary>Can I use it for exam preparation?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>The desk includes quizzes, mock exams, flashcards, and study guides. Build practice from your own review materials and use the answer explanations to revisit difficult topics.</p></details>
             <details data-landing-reveal><summary>Will my notebooks appear on another device?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Notebooks stay on this device by default. In Settings, open Your data to pair a notebook with another device using a private sync code. Export a backup to keep a separate copy. Clearing browser storage can remove your local study data.</p></details>
-            <details data-landing-reveal><summary>Is there an app to install?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Yes. Comtus Desktop for Windows and macOS is a download in the desktop section above. A setup guide inside the app connects Ollama so the model runs on your own machine, and hosted Claude access stays an optional top-up.</p></details>
+            <details data-landing-reveal><summary>Is there an app to install?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Yes. Comtus Desktop for Windows and macOS is a download in the desktop section above. A setup guide inside the app can connect Ollama so a model runs on your own machine. Hosted Claude remains a one-time pass in either the web or desktop app.</p></details>
           </div>
         </section>
         {/* The page ends at night: the closing and the footer take the Lamplight

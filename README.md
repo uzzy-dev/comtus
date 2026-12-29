@@ -14,7 +14,7 @@ Then it quizzes you, turns your mistakes into flashcards, and plans every review
 [![Download for Windows](https://img.shields.io/badge/Download-Windows-0B132B?style=for-the-badge)](https://github.com/yuzuruu29/comtus-releases/releases/latest/download/Comtus_x64-setup.exe)
 [![Download for macOS](https://img.shields.io/badge/Download-macOS-0B132B?style=for-the-badge)](#get-comtus)
 
-<sub>Free to use. No Comtus account. Your notebooks stay on your device.</sub>
+<sub>No Comtus account. Your notebooks stay on your device. Hosted Claude is a one-time pass.</sub>
 
 <br>
 
@@ -56,10 +56,10 @@ AI can still make mistakes. That is why every answer points back to your source:
 
 | Option | Cost | How |
 |---|---|---|
-| **On your computer** (desktop) | Free | Install [Ollama](https://ollama.com/download). Comtus finds it on first launch and suggests one model to download. Answers then run on your own machine. |
-| **Free web models** | Free | Connect OpenRouter in one click. The provider sets which models are free and how much you can use them. |
+| **Smarter Models** (hosted) | One-time top-up | Claude Opus 5.5 and Sonnet 5.5 through Comtus, paid with PayPal. First top-up from $5. No subscription. |
 | **Your own key** | Your provider's rates | Anthropic, OpenRouter, Groq, DeepSeek, Together, LM Studio, or any OpenAI-compatible endpoint. Keys are stored on your device. |
-| **Smarter Models** (hosted) | One-time top-up | Claude Opus 5.5 and Sonnet 5.5 through Comtus, paid with PayPal. No subscription. |
+| **OpenRouter** | Provider limits apply | Connect OpenRouter in one click. The provider sets which models are available and how much you can use them. |
+| **On your computer** (desktop) | Runs locally | Install [Ollama](https://ollama.com/download). Comtus finds it on first launch and suggests one model to download. Answers then run on your own machine. |
 
 ## Get Comtus
 
@@ -72,15 +72,15 @@ The desktop apps update themselves. Every release is listed in [comtus-releases]
 ## Questions
 
 <details>
-<summary><b>Is it really free?</b></summary>
+<summary><b>What does Comtus cost?</b></summary>
 
-Yes. Comtus itself costs nothing. Local models on the desktop app and OpenRouter's free models cost nothing either. Paying is only for the optional hosted Smarter Models, or for your own provider key if you use one.
+The notebook stays on your device and needs no Comtus account. Hosted Claude Opus 5.5 and Sonnet 5.5 are sold as one-time PayPal passes, starting at $5 for a first top-up. You can also connect OpenRouter, your own provider key, or a local desktop model.
 </details>
 
 <details>
 <summary><b>Do I need an account?</b></summary>
 
-Not for Comtus. You can open the desk and build a notebook straight away. To get answers you connect a model: local models need nothing, free web models need an OpenRouter account, and your own key needs that provider's account.
+Not for Comtus. You can open the desk and build a notebook straight away. To get answers you connect a model: a hosted Claude pass, OpenRouter, your own provider key, or a local desktop model.
 </details>
 
 <details>
@@ -96,6 +96,10 @@ PDF, Word (`.docx`), plain text and Markdown, images and photos, and web pages b
 </details>
 
 ---
+
+## Source
+
+This repository is public so the project can be inspected, built locally, and reviewed for open-source programs. Comtus the product is a commercial study app. Hosted Claude access is sold as a one-time pass.
 
 ## For developers
 

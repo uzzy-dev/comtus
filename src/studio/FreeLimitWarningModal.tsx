@@ -50,7 +50,7 @@ export default function FreeLimitWarningModal({
       title={
         <div className="flex items-center gap-2 text-brass">
           <Warning size={ICON.xl} weight="fill" className="text-brass" />
-          <span>Estimated Free Daily Limit Reached</span>
+          <span>OpenRouter daily limit reached</span>
         </div>
       }
       wide
@@ -58,18 +58,41 @@ export default function FreeLimitWarningModal({
       <div className="space-y-5">
         <div className="rounded-[var(--radius-dialog)] border border-brass/25 bg-brass/[0.06] p-4 text-small leading-relaxed text-ink/90">
           <p className="font-medium text-brass">
-            OpenRouter's free tier has an estimated daily request limit per model during peak hours.
+            OpenRouter has an estimated daily request limit per model during peak hours.
           </p>
           <p className="mt-1.5 text-muted text-small">
             Your notes, uploaded documents, and study history are <strong>100% safe</strong> on your device. Choose an option below to continue studying without delay:
           </p>
         </div>
 
-        {/* Quick Solution 1: Switch to another working free model */}
+        <div className="overflow-hidden rounded-[var(--radius-dialog)] border border-brass/40 bg-gradient-to-r from-brass/[0.12] via-ground/80 to-ground p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+          <div>
+            <div className="flex items-center gap-2">
+              <Crown size={ICON.lg} className="text-brass shrink-0" />
+              <span className="font-display text-body font-[450] text-ink">
+                Hosted Claude passes
+              </span>
+            </div>
+            <p className="mt-1 text-small text-muted leading-relaxed">
+              Keep studying with Claude Opus 5.5 and Sonnet 5.5. Passes start at <strong>$5</strong> for your first top-up (50% off).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onOpenSettings?.();
+            }}
+            className="shrink-0 rounded-[var(--radius-field)] bg-brass px-4 py-2 text-label font-semibold text-ground hover:bg-brass-deep transition-colors shadow-md flex items-center gap-1.5"
+          >
+            <span>View Passes</span>
+            <ArrowRight size={ICON.sm} />
+          </button>
+        </div>
+
         <div>
-          <div className="text-label text-brass font-medium mb-2.5 flex items-center justify-between">
-            <span>Switch to another free model</span>
-            <span className="text-sage text-label">Free</span>
+          <div className="text-label text-brass font-medium mb-2.5">
+            <span>Stay on OpenRouter</span>
           </div>
 
           <button
@@ -78,8 +101,8 @@ export default function FreeLimitWarningModal({
             disabled={activeModel === "openrouter/free"}
             className="w-full rounded-[var(--radius-dialog)] border border-hairline bg-ground/70 p-3 text-left hover:border-brass/50 hover:bg-brass/[0.06] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <span className="font-medium text-small text-ink">OpenRouter free router</span>
-            <p className="mt-1 text-label text-muted">Let OpenRouter pick an available free model.</p>
+            <span className="font-medium text-small text-ink">OpenRouter auto router</span>
+            <p className="mt-1 text-label text-muted">Let OpenRouter pick another available model.</p>
           </button>
         </div>
 
@@ -102,36 +125,11 @@ export default function FreeLimitWarningModal({
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-[var(--radius-dialog)] border border-brass/40 bg-gradient-to-r from-brass/[0.12] via-ground/80 to-ground p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
-          <div>
-            <div className="flex items-center gap-2">
-              <Crown size={ICON.lg} className="text-brass shrink-0" />
-              <span className="font-display text-body font-[450] text-ink">
-                Hosted Claude passes
-              </span>
-            </div>
-            <p className="mt-1 text-small text-muted leading-relaxed">
-              Instant access to Claude Opus 5.5 & Sonnet 5.5 with no daily free-tier queues. Passes start at <strong>$5</strong> for your first top-up (50% off).
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              onOpenSettings?.();
-            }}
-            className="shrink-0 rounded-[var(--radius-field)] bg-brass px-4 py-2 text-label font-semibold text-ground hover:bg-brass-deep transition-colors shadow-md flex items-center gap-1.5"
-          >
-            <span>View Passes</span>
-            <ArrowRight size={ICON.sm} />
-          </button>
-        </div>
-
         {/* Bottom reset timer info */}
         <div className="flex items-center justify-between pt-2 text-label text-muted border-t border-hairline">
           <span className="flex items-center gap-1.5">
             <Clock size={ICON.sm} className="text-brass" />
-            <span>OpenRouter daily free quotas typically reset at 00:00 UTC.</span>
+            <span>OpenRouter daily quotas typically reset at 00:00 UTC.</span>
           </span>
           <button
             type="button"

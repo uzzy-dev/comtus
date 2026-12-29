@@ -101,7 +101,7 @@ export default function FirstRunSetup({
         {phase === "missing" && (
           <>
             <p className="desk-setup-note">
-              Ollama is not running yet. It is a small, free download that keeps the model on your
+              Ollama is not running yet. It is a small download that keeps the model on your
               machine.
             </p>
             <ol className="desk-setup-steps">

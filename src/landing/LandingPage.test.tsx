@@ -164,6 +164,14 @@ it("offers the desktop app with release downloads and the Ollama first step", ()
   expect(section.getByText(/one-time PayPal top-up/)).toBeInTheDocument();
 });
 
+it("leads model access with hosted Claude passes", () => {
+  render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  expect(screen.getByRole("heading", { level: 2, name: /Claude when it counts/ })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "See study passes" })).toHaveAttribute("href", "/checkout");
+  expect(screen.getByRole("button", { name: "Connect OpenRouter" })).toBeInTheDocument();
+  expect(screen.getByText("What does Comtus cost?")).toBeInTheDocument();
+});
+
 it("only animates the sample once the visitor has asked for something", () => {
   render(<MemoryRouter><LandingPage /></MemoryRouter>);
   const sample = screen.getByRole("region", { name: "Interactive sample notebook" });

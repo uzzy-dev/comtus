@@ -147,6 +147,8 @@ html[data-theme="dark"] .landing-hero::before { background: radial-gradient(elli
 .landing-section h2 em { font-weight: 380; }
 .landing-section-heading > p { max-width: 370px; margin-top: 24px; color: var(--muted); font-size: 15px; line-height: 1.8; }
 .landing-section-heading > .btn { margin-top: 26px; }
+.landing-access-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 26px; }
+.landing-access-actions .btn { margin-top: 0; }
 .landing-method, .landing-access, .landing-faq { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
 /* Ruled margins. The hairline between rows is an element of its own rather than a border, so the
    motion layer can draw it left to right as the row arrives. At rest it is the same 1px rule. */

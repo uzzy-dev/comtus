@@ -27,7 +27,7 @@ export default function StudyTrial({ status, busy, draft, onAsk }: {
           variant="secondary"
           onClick={() => onAsk(question || "Summarize the main ideas in these excerpts, then ask me three short practice questions.")}
         >
-          {question ? "Ask with free trial" : "Try a free summary and quiz"}
+          {question ? "Ask with the trial" : "Try a summary and quiz"}
         </Button>
         {invite && (
           <Button variant="ghost" onClick={() => void copyInvite(invite)}>
@@ -36,7 +36,7 @@ export default function StudyTrial({ status, busy, draft, onAsk }: {
         )}
       </div>
       <p className="text-muted" role="status">
-        {status ? `${status.remaining} trial ${status.remaining === 1 ? "attempt" : "attempts"} left at last check. ` : "Up to 3 free attempts. "}
+        {status ? `${status.remaining} trial ${status.remaining === 1 ? "attempt" : "attempts"} left at last check. ` : "Up to 3 trial attempts. "}
         Sends this prompt and selected source excerpts to Claude via Comtus. Network limits apply.
       </p>
       {status && (status.invite

@@ -439,13 +439,13 @@ export default function Shelf({
                 <Plug size={ICON.xl} aria-hidden="true" />
                 <p>
                   <strong>Ready for questions and study tools?</strong>
-                  <span>{trialEnabled() ? "Add a source to try a free summary and quiz in chat. Connect a model for full study tools." : "Connect a model when you need one. You can organize your sources first."}</span>
+                  <span>{trialEnabled() ? "Add a source to try a summary and quiz in chat. Connect a model for full study tools." : "Connect Claude or another model when you need answers. You can organize your sources first."}</span>
                 </p>
                 <Button variant="ghost" onClick={() => openSettings("models")}>
                   Connect a model
                 </Button>
                 <button type="button" className="shelf-start-open" onClick={() => setSetupOpen(true)}>
-                  or use a free local model (Ollama)
+                  or use a local model (Ollama)
                 </button>
               </aside>
             )}

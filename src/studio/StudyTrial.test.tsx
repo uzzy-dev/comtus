@@ -43,7 +43,7 @@ it("requires a deliberate trial click, sends focused excerpts only, saves citati
     remaining: 2, invite: myCode,
   }));
   render(<ChatPane notebook={book} sourcesVersion={1} onNavigateSources={() => {}} />);
-  const start = await screen.findByRole("button", { name: "Try a free summary and quiz" });
+  const start = await screen.findByRole("button", { name: "Try a summary and quiz" });
   await waitFor(() => expect(start).toBeEnabled());
   expect(network).not.toHaveBeenCalled();
   fireEvent.click(start);

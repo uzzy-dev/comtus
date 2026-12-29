@@ -94,7 +94,7 @@ export const COMPAT_PRESETS: {
     id: "openrouter",
     label: "OpenRouter",
     baseUrl: "https://openrouter.ai/api/v1",
-    note: "Free models with one key · recommended",
+    note: "One key for OpenRouter models",
     model: "openrouter/free",
     keyHint: "sk-or-v1-…",
   },

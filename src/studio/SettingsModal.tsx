@@ -63,7 +63,7 @@ export const CURATED_FREE_MODELS: CuratedFreeModel[] = [
     name: "Auto",
     badge: "Recommended",
     badgeType: "auto",
-    desc: "Picks a good free model for each question. Best if you are not sure which to use.",
+    desc: "Picks an available OpenRouter model for each question. Best if you are not sure which to use.",
     bestFor: "Good all-rounder",
     icon: ArrowClockwise,
   },
@@ -105,7 +105,7 @@ export default function SettingsModal({
   const [draft, setDraft] = useState(() => snapshot(s));
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [settingsMode, setSettingsMode] = useState<"starter" | "advanced" | "smarter">(
-    s.provider === "anthropic" ? "smarter" : "starter"
+    s.provider === "anthropic" || !s.hasKey() ? "smarter" : "starter"
   );
   const [manualKeyOpen, setManualKeyOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState<boolean>(() => isTauri());
@@ -115,7 +115,7 @@ export default function SettingsModal({
       setTab(initialTab);
       const snap = snapshot(useSettings.getState());
       setDraft(snap);
-      if (snap.provider === "anthropic") {
+      if (snap.provider === "anthropic" || !useSettings.getState().hasKey()) {
         setSettingsMode("smarter");
       }
     }
@@ -395,7 +395,7 @@ export default function SettingsModal({
                 }`}
               >
                 <Sparkle size={ICON.md} weight={settingsMode === "starter" ? "fill" : "regular"} className="text-brass" />
-                <span>Free models</span>
+                <span>OpenRouter</span>
                 <span className="rounded-[var(--radius-pill)] bg-sage/20 border border-sage/30 px-1.5 py-0.2 text-label text-sage font-semibold">
                   Starter
                 </span>
@@ -457,7 +457,7 @@ export default function SettingsModal({
                         <Sparkle size={ICON.md} weight="fill" />
                       </span>
                       <span className="font-display text-lead font-[480] text-ink">
-                        Connect free models through OpenRouter
+                        Connect OpenRouter
                       </span>
                       {isOpenRouterConnected ? (
                         <span className="flex items-center gap-1 rounded-[var(--radius-pill)] bg-sage/20 border border-sage/35 px-2 py-0.5 text-label text-sage font-semibold">
@@ -465,7 +465,7 @@ export default function SettingsModal({
                         </span>
                       ) : (
                         <span className="rounded-[var(--radius-pill)] bg-sage/15 border border-sage/30 px-2 py-0.5 text-label text-sage font-semibold">
-                          Free
+                          OpenRouter
                         </span>
                       )}
                     </div>
@@ -523,10 +523,10 @@ export default function SettingsModal({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-display text-lead font-[450] text-ink">
-                      Choose a free model
+                      Choose a model
                     </span>
                     <span className="text-label text-sage bg-sage/10 border border-sage/25 px-2 py-0.5 rounded-[var(--radius-pill)]">
-                      All free
+                      OpenRouter
                     </span>
                   </div>
                   <span className="text-label text-muted">
@@ -623,7 +623,7 @@ export default function SettingsModal({
               {/* Fair-use Notice & Advanced Link */}
               <div className="rounded-[var(--radius-dialog)] border border-hairline bg-surface/40 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-label text-muted">
                 <span>
-                  Free models share OpenRouter's public compute pools (resets 00:00 UTC).
+                  OpenRouter sets model availability and daily limits (resets 00:00 UTC).
                 </span>
                 <button
                   type="button"
@@ -645,21 +645,21 @@ export default function SettingsModal({
               {/* Back to Starter mode banner */}
               <div className="flex items-center justify-between gap-3 text-small">
                 <p className="text-muted">
-                  {isWeb ? "Free models are set up already. This panel is only needed if you pay for your own AI elsewhere." : "Your key stays on this device. Save & test before it is used for study."}
+                  {isWeb ? "This panel is for a provider key you already have. Hosted Claude lives under Smarter models." : "Your key stays on this device. Save & test before it is used for study."}
                 </p>
                 <button
                   type="button"
                   onClick={() => setSettingsMode("starter")}
                   className="shrink-0 text-label text-brass hover:underline"
                 >
-                  Free models
+                  OpenRouter
                 </button>
               </div>
 
               {isWeb && !advancedOpen ? (
                 <div className="rounded-[var(--radius-dialog)] border border-hairline bg-surface/40 p-4 space-y-3">
                   <p className="text-small text-muted leading-relaxed">
-                    Already pay for an AI key elsewhere and want to use it here? Most students do not need this. The free models above already work.
+                    Already pay for an AI key elsewhere and want to use it here? Hosted Claude is under Smarter models. This panel is for a key you already have.
                   </p>
                   <button
                     type="button"
@@ -988,7 +988,7 @@ export default function SettingsModal({
                           }}
                           className="text-label text-muted hover:text-rust transition-colors underline underline-offset-2"
                         >
-                          Switch back to free models
+                          Switch back to OpenRouter
                         </button>
                       </div>
                     </div>
@@ -1005,7 +1005,7 @@ export default function SettingsModal({
                         </span>
                       </div>
                       <span className="self-start sm:self-auto rounded-[var(--radius-pill)] border border-hairline bg-ink/[0.04] px-2.5 py-0.5 text-label font-medium text-muted">
-                        Free plan
+                        No pass
                       </span>
                     </div>
 
@@ -1237,7 +1237,7 @@ export default function SettingsModal({
             <div className="flex items-start gap-2.5">
               <Warning size={ICON.md} className="text-brass shrink-0 mt-0.5" />
               <div className="text-small leading-relaxed text-muted">
-                <strong className="text-ink font-medium">Important AI Disclaimer:</strong> AI models (including free and open-source models) can make mistakes or hallucinate. Always verify formulas and answers against your syllabus.
+                <strong className="text-ink font-medium">Important AI Disclaimer:</strong> AI models can make mistakes or hallucinate. Always verify formulas and answers against your syllabus.
               </div>
             </div>
           </div>

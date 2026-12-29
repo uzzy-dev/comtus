@@ -24,7 +24,7 @@ function useDownloads() {
 }
 
 /** The website's desktop-app section: what to install, and the Ollama first
-    run that turns it into a local, free study desk. */
+    run that keeps a model on the student's own machine. */
 export default function DesktopSection() {
   const downloads = useDownloads();
   const primary = downloads.find((d) => d.primary);
@@ -35,7 +35,7 @@ export default function DesktopSection() {
         <div className="landing-section-heading landing-desktop-heading" data-landing-reveal>
           <h2 id="landing-desktop-title">
             The desk, installed.<br />
-            <em>Local and free.</em>
+            <em>On your machine.</em>
           </h2>
           <p>
             Comtus Desktop is the same notebook as an installed app, with its model running on your
@@ -46,7 +46,7 @@ export default function DesktopSection() {
         <div className="landing-desktop-body">
           <div className="sheet-loose landing-desktop-card" data-landing-reveal>
             <h3>{primary ? `Install for ${primary.label}` : "Install Comtus"}</h3>
-            <p>Windows and macOS. Free, and no account.</p>
+            <p>Windows and macOS. No account.</p>
             {primary ? (
               <>
                 <a className="btn btn-primary btn-md" href={primary.href}>
@@ -82,7 +82,7 @@ export default function DesktopSection() {
             <li>
               <span>Bring home Ollama</span>
               <p>
-                Install the free runtime from{" "}
+                Install the runtime from{" "}
                 <a href="https://ollama.com/download">ollama.com/download</a>. On first launch, the
                 app&rsquo;s setup guide opens and walks you through it.
               </p>
@@ -98,9 +98,9 @@ export default function DesktopSection() {
         </div>
 
         <p className="landing-desktop-smarter" data-landing-reveal>
-          Local models are free. When a chapter calls for more, hosted access to{" "}
+          A local model can stay on this machine. When a chapter calls for more, hosted access to{" "}
           <strong>Claude Opus 5.5 and Sonnet 5.5</strong> is a one-time PayPal top-up inside the app,
-          under AI{" "}Models, then Smarter{" "}Models. The local model stays yours either way.
+          under AI{" "}Models, then Smarter{" "}Models.
         </p>
       </div>
     </section>

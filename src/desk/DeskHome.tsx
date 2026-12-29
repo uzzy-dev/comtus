@@ -432,8 +432,8 @@ export default function DeskHome({
         {needsSetup && (
           <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-[var(--radius-dialog)] border border-brass/25 bg-brass/[0.05] px-4 py-3.5 sm:flex-row sm:items-center">
             <p className="text-body leading-relaxed text-muted">
-              <strong className="text-ink">No model connected yet.</strong> A free local model keeps
-              every answer on this machine.
+              <strong className="text-ink">No model connected yet.</strong> A local model keeps
+              every answer on this machine. Hosted Claude is a one-time pass.
             </p>
             <div className="flex shrink-0 gap-2">
               <button type="button" onClick={onSetup} className={btnLamp}>
