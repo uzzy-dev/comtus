@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import type { QuizConfig, QuizPayload, QuizQuestion, QuizFormat, Generation, SolutionCheck } from "../../lib/types";
+import type { Focus } from "../../lib/readiness";
 import { scoreItems, typedAnswerMatches } from "../../lib/attempts";
 import AttemptFollowUp from "./AttemptFollowUp";
 import { generateJSON, checkSolution, friendlyError } from "../../lib/llm";
@@ -31,19 +32,24 @@ export function QuizConfigForm({
   notebookId,
   sourceIds,
   defaultScope = "",
+  focus,
   onDone,
   onCancel,
 }: {
   notebookId: string;
   sourceIds?: string[];
   defaultScope?: string;
+  focus?: Focus;
   onDone: (gen: Generation) => void;
   onCancel: () => void;
 }) {
   const cs = useCallSettings();
-  const [count, setCount] = useState(10);
-  const [difficulty, setDifficulty] = useState<QuizConfig["difficulty"]>("mixed");
-  const [scope, setScope] = useState(defaultScope);
+  const connected = useSettings((s) => s.hasKey());
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), [notebookId]);
+  const [count, setCount] = useState(focus?.count ?? 10);
+  const [difficulty, setDifficulty] = useState<QuizConfig["difficulty"]>(focus?.difficulty ?? "mixed");
+  const [scope, setScope] = useState(focus?.scope ?? defaultScope);
   const [formats, setFormats] = useState<QuizFormat[]>([
     "mcq",
     "truefalse",
@@ -58,15 +64,20 @@ export function QuizConfigForm({
     setFormats((fs) => (fs.includes(f) ? fs.filter((x) => x !== f) : [...fs, f]));
 
   const generate = async () => {
+    if (!connected || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setError("");
     setBusy(true);
     setStatus("Reading your sources…");
     try {
       const src = await buildSourceBlock(notebookId, scope || "key concepts and facts", sourceIds);
+      if (controller.signal.aborted) return;
       if (!src.titles.length) throw new Error("Add at least one source first.");
       setStatus("Comtus is writing your quiz…");
       const raw = await generateJSON<QuizPayload>({
         ...cs,
+        signal: controller.signal,
         system: GENERATOR_SYSTEM + ASSESSMENT_FORMAT_RULES,
         user: `Write a quiz from these sources.
 
@@ -85,6 +96,7 @@ JSON shape:
 Constraints: MCQ always has exactly 4 options; truefalse has options ["True","False"] and answerIndex 0 or 1; identification has options: [] and a concise answer in "answer"; solution items are problem-solving questions the student answers ON PAPER and submits as a photo — give them options: [], the precise final answer (with units) in "answer", the concise worked method in "rationale", and a stem that asks for the working to be shown. Include solution items ONLY where the sources genuinely support computation or quantitative reasoning. Every item must be answerable from the sources alone.`,
         onStatus: setStatus,
       });
+      if (controller.signal.aborted) return;
       const payload: QuizPayload = {
         questions: sanitizeQuestions(raw.questions),
         config: {
@@ -104,10 +116,11 @@ Constraints: MCQ always has exactly 4 options; truefalse has options ["True","Fa
         createdAt: Date.now(),
       };
       await saveGeneration(gen);
-      onDone(gen);
+      if (!controller.signal.aborted) onDone(gen);
     } catch (e) {
-      setError(friendlyError(e));
+      if (!controller.signal.aborted) setError(friendlyError(e));
     } finally {
+      pending.current = null;
       setBusy(false);
       setStatus("");
     }
@@ -115,6 +128,7 @@ Constraints: MCQ always has exactly 4 options; truefalse has options ["True","Fa
 
   return (
     <div className="space-y-5">
+      {focus && <p className="text-small text-muted">{focus.scope ? "Suggested from your lowest recent topic score. Adjust the challenge below." : "Start with five mixed questions to find your focus."}</p>}
       <div className="grid grid-cols-2 gap-4">
         <Field label="Items">
           <select value={count} onChange={(e) => setCount(+e.target.value)} className={inputCls}>
@@ -163,11 +177,12 @@ Constraints: MCQ always has exactly 4 options; truefalse has options ["True","Fa
           className={inputCls}
         />
       </Field>
+      {!connected && <p className="text-small text-muted">Connect a model in AI Models before generating a quiz.</p>}
       {status && <LampPulse label={status} />}
       {error && <ErrorNote>{error}</ErrorNote>}
       <div className="flex justify-end gap-3">
-        <button className={btnGhost} onClick={onCancel}>Cancel</button>
-        <button className={btnLamp} onClick={generate} disabled={busy || formats.length === 0}>
+        <button className={btnGhost} onClick={() => { pending.current?.abort(); onCancel(); }}>Cancel</button>
+        <button className={btnLamp} onClick={generate} disabled={!connected || busy || formats.length === 0}>
           <Sparkle size={ICON.sm} className="mr-1.5 inline" />
           {busy ? "Writing…" : "Write my quiz"}
         </button>

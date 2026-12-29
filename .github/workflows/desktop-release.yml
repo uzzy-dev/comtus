@@ -105,6 +105,35 @@ jobs:
           prerelease: false
           args: ${{ matrix.args }}
 
+      - name: Check Windows installer signature
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installers = @(Get-ChildItem src-tauri/target/release/bundle/nsis -Filter '*.exe' -File)
+          if (!$installers.Count) { throw "No Windows installer found" }
+          foreach ($installer in $installers) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $installer.FullName
+            if ($signature.Status -ne 'Valid') {
+              Write-Output "::warning::Windows installer signature status is $($signature.Status)"
+              if ($env:REQUIRE_SIGNING -eq '1') { throw "Windows signature required" }
+            }
+          }
+        env:
+          REQUIRE_SIGNING: ${{ vars.REQUIRE_INSTALLER_SIGNING }}
+
+      - name: Check macOS signature and Gatekeeper assessment
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          REQUIRE_SIGNING: ${{ vars.REQUIRE_INSTALLER_SIGNING }}
+        run: |
+          app="src-tauri/target/${{ matrix.rust-target }}/release/bundle/macos/Comtus.app"
+          test -d "$app"
+          if ! codesign --verify --deep --strict "$app" || ! spctl --assess --type execute --verbose "$app"; then
+            echo "::warning::macOS signature or Gatekeeper assessment failed"
+            if [[ "$REQUIRE_SIGNING" == "1" ]]; then exit 1; fi
+          fi
+
       # The updater manifest is per-platform; keep each so the site's
       # /desktop/latest.json can be assembled from all three.
       - name: Collect updater artifacts

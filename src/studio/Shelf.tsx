@@ -25,7 +25,11 @@ import SettingsModal, { type SettingsTab } from "./SettingsModal";
 import FirstRunSetup from "../desk/FirstRunSetup";
 import NotebookCard, { type NotebookCardData } from "./NotebookCard";
 import NewNotebookDialog from "./NewNotebookDialog";
+import StudyDashboard from "./StudyDashboard";
 import ReviewDueStrip from "./ReviewDueStrip";
+import { useBackupReminder } from "../lib/backupStatus";
+import { trialEnabled } from "../lib/trial";
+import { NOTEBOOK_SYNCED } from "../lib/activity";
 import { ReceiveFromDeviceDialog, SendToDeviceDialog, receiveCodeFromHash } from "./DeviceTransfer";
 import { useDesk } from "./DeskContext";
 import { modLabel } from "./shortcuts";
@@ -49,6 +53,7 @@ export default function Shelf({
 }) {
   const motionMode = useMotionMode();
   const [notebooks, setNotebooks] = useState<NotebookCardData[]>([]);
+  const needsBackup = useBackupReminder();
   const [loaded, setLoaded] = useState(false);
   const [creating, setCreating] = useState(false);
   const [kickstartError, setKickstartError] = useState("");
@@ -100,6 +105,11 @@ export default function Shelf({
     }
   }, []);
 
+  useEffect(() => {
+    window.addEventListener(NOTEBOOK_SYNCED, refresh);
+    return () => window.removeEventListener(NOTEBOOK_SYNCED, refresh);
+  }, [refresh]);
+
   // A kickstart handoff from onboarding mints its notebook here, before the
   // shelf itself is worth showing.
   useEffect(() => {
@@ -142,7 +152,7 @@ export default function Shelf({
     if (!renamingNotebook) return;
     const trimmed = renameDraft.trim();
     if (!trimmed) return;
-    await db.notebooks.update(renamingNotebook.id, { name: trimmed });
+    await db.notebooks.update(renamingNotebook.id, { name: trimmed, nameEditedAt: Date.now() });
     await touchNotebook(renamingNotebook.id);
     setRenamingNotebook(null);
     setRenameDraft("");
@@ -350,6 +360,7 @@ export default function Shelf({
                   </section>
                 )}
 
+                {onReview && !searchQuery.trim() && <StudyDashboard notebooks={notebooks} onReview={onReview} />}
                 {onReview && <ReviewDueStrip onReview={onReview} />}
 
                 <section className="shelf-collection" aria-labelledby="shelf-collection-title">
@@ -428,7 +439,7 @@ export default function Shelf({
                 <Plug size={ICON.xl} aria-hidden="true" />
                 <p>
                   <strong>Ready for questions and study tools?</strong>
-                  <span>Connect a model when you need one. You can organize your sources first.</span>
+                  <span>{trialEnabled() ? "Add a source to try a free summary and quiz in chat. Connect a model for full study tools." : "Connect a model when you need one. You can organize your sources first."}</span>
                 </p>
                 <Button variant="ghost" onClick={() => openSettings("models")}>
                   Connect a model
@@ -440,7 +451,7 @@ export default function Shelf({
             )}
             <footer className="shelf-footer">
               <span>Rough thought, polished.</span>
-              <p>Notebooks stay in this browser. <button type="button" onClick={() => openSettings("settings")}>Keep a backup</button></p>
+              <p>{needsBackup ? "Your latest work needs a backup." : "Notebooks are saved on this device."} <button type="button" onClick={() => openSettings("settings")}>Keep a backup</button></p>
             </footer>
           </main>
         </div>

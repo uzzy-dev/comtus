@@ -3,6 +3,7 @@ import { ArrowCounterClockwise, Stack } from "@phosphor-icons/react";
 import { addMissesToDeck, missedQuestions, recordAttempt, type RecordedAttempt } from "../../lib/attempts";
 import type { AttemptItem, Generation, QuizQuestion } from "../../lib/types";
 import { Button } from "../../ui";
+import { trackEvent } from "../../lib/analytics";
 import "./attempt-follow-up.css";
 import { ICON } from "../../ui/iconScale";
 
@@ -55,7 +56,10 @@ export default function AttemptFollowUp({
       total: items.length,
       items,
     })
-      .then(setRecorded)
+      .then((result) => {
+        setRecorded(result);
+        trackEvent("practice_completed", { kind, scope });
+      })
       .catch(() => {
         // History is a convenience; the results on screen stay correct.
       });

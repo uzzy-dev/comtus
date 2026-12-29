@@ -164,7 +164,7 @@ describe("opening a notebook file", () => {
       notebookId: "keep",
       kind: "flashcards",
       title: "Missed questions",
-      payload: { cards: [{ id: "m-keep-quiz-q-1", front: "Q", back: "A" }] },
+      payload: { cards: [{ id: "m-keep-quiz-q-1", front: "Q", back: "A", generationId: "keep-quiz", questionId: "q-1" }] },
       createdAt: NOW,
     });
     await db.generations.add({ id: "keep-quiz", notebookId: "keep", kind: "quiz", title: "Quiz", payload: { questions: [] }, createdAt: NOW });
@@ -194,6 +194,7 @@ describe("opening a notebook file", () => {
     const quiz = gens.find((g) => g.kind === "quiz")!;
     const misses = gens.find((g) => g.title === "Missed questions")!;
     expect(misses.id).toBe(`misses-${id}`);
+    expect(misses.payload).toMatchObject({ cards: [{ generationId: quiz.id, questionId: "q-1" }] });
     expect((misses.payload as { cards: { id: string }[] }).cards[0].id).toBe(`m-${quiz.id}-q-1`);
     const [progress] = await db.cardProgress.where("notebookId").equals(id).toArray();
     expect(progress).toMatchObject({ id: `${deck.id}:c0`, generationId: deck.id });

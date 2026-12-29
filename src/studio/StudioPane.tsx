@@ -28,6 +28,10 @@ import type { Attempt, Generation, GenerationKind, NotePayload } from "../lib/ty
 import { DRIFT_X, EXIT, RISE_2, SOFT } from "./fx";
 import { Toast } from "./Toast";
 import { timeAgo, Modal, Field, inputCls, btnLamp, btnGhost } from "./ui";
+import { Readiness } from "./StudyDashboard";
+import type { Focus } from "../lib/readiness";
+import PlannedReview, { type PlannedSession } from "./PlannedReview";
+import SharePractice from "./SharePractice";
 import ExportMenu from "./ExportMenu";
 import {
   ArtifactView,
@@ -104,8 +108,11 @@ export default function StudioPane({
   const [lastAttempts, setLastAttempts] = useState<Map<string, Attempt>>(new Map());
   const [historyVersion, setHistoryVersion] = useState(0);
   const [flow, setFlow] = useState<Flow | null>(null);
+  const [focus, setFocus] = useState<Focus>();
   const [quizScope, setQuizScope] = useState("");
   const [aidKind, setAidKind] = useState<GenerationKind | undefined>(undefined);
+  const [planned, setPlanned] = useState<PlannedSession | null>(null);
+  const closePlan = () => { setPlanned(null); void refresh(); };
   const [viewing, setViewing] = useState<Generation | null>(null);
   // A quiz or exam with unfinished work: Escape, the backdrop and the close
   // button ask first instead of discarding answers, photos and the clock.
@@ -173,7 +180,8 @@ export default function StudioPane({
   const openSaved = (generation: Generation) =>
     onOpenPractice && PRACTICE_KINDS.has(generation.kind) ? onOpenPractice(generation) : setViewing(generation);
 
-  const openQuiz = (scope = "") => {
+  const openQuiz = (scope = "", nextFocus?: Focus) => {
+    setFocus(nextFocus);
     setQuizScope(scope);
     setFlow("quiz");
   };
@@ -473,10 +481,11 @@ export default function StudioPane({
             <ExamPlan
               notebookId={notebookId}
               version={historyVersion}
-              onOpenDeck={openGeneration}
+              onOpenDeck={setPlanned}
               onPractice={(topic) => openQuiz(topic ?? "")}
               onMockExam={() => setFlow("exam")}
             />
+            <Readiness notebookId={notebookId} version={historyVersion} onStart={(next) => openQuiz(next.scope, next)} />
             <StudyStanding notebookId={notebookId} version={historyVersion} onPractice={openQuiz} />
           </>
         )}
@@ -509,6 +518,7 @@ export default function StudioPane({
             flow={flow}
             notebookId={notebookId}
             quizScope={quizScope}
+            focus={focus}
             aidKind={aidKind}
             onDone={done}
             onCancel={() => {
@@ -565,6 +575,10 @@ export default function StudioPane({
         </div>
       </Modal>
 
+      <Modal open={planned !== null} title="Today’s cards" onClose={closePlan} wide>
+        {planned && <PlannedReview session={planned} onDone={closePlan} />}
+      </Modal>
+
       {/* Artifact Viewer Modal */}
       <Modal
         open={viewing !== null}
@@ -572,6 +586,7 @@ export default function StudioPane({
         title={
           <span className="flex items-center gap-3">
             <span className="min-w-0 truncate">{viewing?.title ?? ""}</span>
+            {viewing && <SharePractice generation={viewing} />}
             {viewing && <ExportMenu gen={viewing} />}
           </span>
         }

@@ -46,6 +46,15 @@ function wireRelay() {
   return { store, bodies };
 }
 
+it("keeps exam edits, clears and renames independent of later chat activity", () => {
+  const local = { id: "n", name: "New", nameEditedAt: 14, updatedAt: 30, examAt: 25 };
+  const incoming = { id: "n", name: "Old", updatedAt: 20, examEditedAt: 20, examAt: 40 };
+  for (const [a, b] of [[local, incoming], [incoming, local]]) {
+    expect(pickRow("notebooks", a, b)).toMatchObject({ name: "New", updatedAt: 30, examAt: 40 });
+  }
+  expect(pickRow("notebooks", incoming, { ...local, examEditedAt: 21, examAt: undefined })?.examAt).toBeUndefined();
+});
+
 const tables = [db.notebooks, db.sources, db.chunks, db.messages, db.chatSessions, db.generations, db.cardProgress, db.attempts, db.highlights];
 
 async function seedNotebook() {

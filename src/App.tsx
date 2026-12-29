@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { sanitizeAnalytics } from "./lib/analytics";
 import { Analytics } from "@vercel/analytics/react";
 import { detectPlatform, isDeskShell } from "./lib/desktop";
 import { useThemeEffect } from "./lib/theme";
@@ -9,6 +10,7 @@ import { MotionPrefs } from "./studio/fx";
 
 const LandingPage = lazy(() => loadChunk(() => import("./landing/LandingPage")));
 const StudioApp = lazy(() => loadChunk(() => import("./studio/StudioApp")));
+const SharedPractice = lazy(() => loadChunk(() => import("./studio/SharedPractice")));
 const HostedCheckout = lazy(() => loadChunk(() => import("./checkout/HostedCheckout")));
 const AboutPage = lazy(() => loadChunk(() => import("./landing/StaticPages")).then((m) => ({ default: m.AboutPage })));
 const PrivacyPage = lazy(() => loadChunk(() => import("./landing/StaticPages")).then((m) => ({ default: m.PrivacyPage })));
@@ -25,6 +27,7 @@ const KitPreview = import.meta.env.DEV
 
 export default function App() {
   const deskShell = isDeskShell();
+  const { pathname } = useLocation();
   useThemeEffect();
 
   useEffect(() => {
@@ -47,6 +50,7 @@ export default function App() {
               element={deskShell ? <Navigate to="/studio" replace /> : <LandingPage />}
             />
             <Route path="/studio" element={<StudioApp />} />
+            <Route path="/practice" element={<SharedPractice />} />
             {KitPreview && <Route path="/studio/kit" element={<KitPreview />} />}
             <Route path="/studio/:notebookId" element={<StudioApp />} />
             <Route
@@ -66,7 +70,7 @@ export default function App() {
             />
           </Routes>
         </ErrorBoundary>
-        {!deskShell && <Analytics />}
+        {!deskShell && pathname !== "/practice" && <Analytics beforeSend={sanitizeAnalytics} />}
       </Suspense>
     </MotionPrefs>
   );

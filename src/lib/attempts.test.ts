@@ -68,6 +68,12 @@ describe("scoring a sitting", () => {
 });
 
 describe("cards from misses", () => {
+  it("keeps graph, hint and original assessment identity", () => {
+    const graph = { title: "Pulse", xLabel: "Time", yLabel: "Rate", series: [] };
+    const card = cardFromQuestion("exam-1", q("q3", { graph, sourceHint: "Vitals" }));
+    expect(card).toMatchObject({ graph, generationId: "exam-1", questionId: "q3", sourceHint: "Vitals" });
+  });
+
   it("shows the options and teaches the key", () => {
     const card = cardFromQuestion("gen-1", q("q4"));
     expect(card.id).toBe("m-gen-1-q4");

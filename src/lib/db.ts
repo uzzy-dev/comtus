@@ -12,6 +12,7 @@ import type {
 } from "./types";
 import { DEFAULT_SESSION_TITLE, deriveSessionTitle } from "./sessionText";
 import { notifyDeskActivity, notifyWorkSaved } from "./activity";
+import { trackEvent } from "./analytics";
 
 /** Local-first store. Everything lives in IndexedDB on this device.
  *  (Settings live in localStorage via zustand — not here.) */
@@ -114,6 +115,7 @@ export async function createNotebook(name: string): Promise<Notebook> {
   const now = Date.now();
   const nb: Notebook = { id: uid(), name, createdAt: now, updatedAt: now };
   await db.notebooks.add(nb);
+  trackEvent("notebook_created");
   notifyDeskActivity();
   void navigator.storage?.persist?.().catch(() => undefined);
   return nb;
@@ -162,6 +164,7 @@ export async function addSourceWithChunks(
     await db.chunks.bulkPut(chunks);
   });
   await touchNotebook(source.notebookId);
+  trackEvent("source_added");
   notifyDeskActivity();
 }
 
@@ -261,6 +264,7 @@ export async function saveMessage(msg: ChatMessage) {
     await db.chatSessions.update(msg.sessionId, { updatedAt: Date.now() });
   }
   await touchNotebook(msg.notebookId);
+  if (msg.role === "assistant" && !msg.error && msg.content.trim()) trackEvent("answer_saved");
   notifyDeskActivity();
 }
 

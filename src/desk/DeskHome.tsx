@@ -29,6 +29,8 @@ import { Modal, Field, inputCls, btnLamp, btnGhost, timeAgo } from "../studio/ui
 import { examCountdown } from "../lib/exam";
 import { AnimatePresence, motion } from "motion/react";
 import { useSettings } from "../lib/settings";
+import { useBackupReminder } from "../lib/backupStatus";
+import StudyDashboard from "../studio/StudyDashboard";
 import ReviewDueStrip from "../studio/ReviewDueStrip";
 import { ICON } from "../ui/iconScale";
 
@@ -64,16 +66,7 @@ export default function DeskHome({
 }) {
   const isPro = useSettings((s) => Boolean(s.isPro && s.planTier !== "free"));
   const planTier = useSettings((s) => s.planTier);
-  const lastBackupAt = useSettings((s) => s.lastBackupAt) ?? 0;
-  const [needsBackup, setNeedsBackup] = useState(false);
-
-  useEffect(() => {
-    if (lastBackupAt > 0) {
-      setNeedsBackup(false);
-      return;
-    }
-    void db.sources.count().then((n) => setNeedsBackup(n > 0)).catch(() => setNeedsBackup(false));
-  }, [lastBackupAt]);
+  const needsBackup = useBackupReminder();
 
   const [notebooks, setNotebooks] = useState<NotebookWithCount[]>([]);
   const [loadError, setLoadError] = useState(false);
@@ -193,7 +186,7 @@ export default function DeskHome({
     if (!renamingNotebook) return;
     const trimmed = renameDraft.trim();
     if (!trimmed) return;
-    await db.notebooks.update(renamingNotebook.id, { name: trimmed });
+    await db.notebooks.update(renamingNotebook.id, { name: trimmed, nameEditedAt: Date.now() });
     await touchNotebook(renamingNotebook.id);
     setRenamingNotebook(null);
     setRenameDraft("");
@@ -266,7 +259,7 @@ export default function DeskHome({
         </div>
 
         {needsBackup && (
-          <p className="mt-4 text-small text-muted">Export a backup. This browser can remove site data.</p>
+          <p className="mt-4 text-small text-muted">Your latest work needs a backup. <button type="button" className="underline" onClick={onSettings}>Open settings</button></p>
         )}
 
         {/* Filter & view toolbar: one 36px row that wraps by group, never
@@ -433,6 +426,7 @@ export default function DeskHome({
           </p>
         )}
 
+        {!searchQuery.trim() && <StudyDashboard notebooks={notebooks} onReview={onOpenWork} />}
         <ReviewDueStrip onReview={onOpenWork} />
 
         {needsSetup && (

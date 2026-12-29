@@ -7,6 +7,10 @@ import type { Attempt, Generation, GenerationKind, Source } from "../lib/types";
 import { Button, IconButton } from "../ui";
 import { ICON } from "../ui/iconScale";
 import { Modal, btnGhost, btnLamp, timeAgo } from "./ui";
+import { Readiness } from "./StudyDashboard";
+import type { Focus } from "../lib/readiness";
+import PlannedReview, { type PlannedSession } from "./PlannedReview";
+import SharePractice from "./SharePractice";
 import ExportMenu from "./ExportMenu";
 import ExamPlan from "./ExamPlan";
 import StudyStanding from "./StudyStanding";
@@ -17,7 +21,8 @@ import "./practice-desk.css";
 
 type Stage =
   | { type: "idle" }
-  | { type: "setup"; flow: Flow; quizScope?: string; aidKind?: GenerationKind }
+  | { type: "setup"; flow: Flow; quizScope?: string; focus?: Focus; aidKind?: GenerationKind }
+  | { type: "planned"; session: PlannedSession }
   | { type: "open"; gen: Generation };
 
 const RECENT_SHOWN = 6;
@@ -258,11 +263,12 @@ export default function PracticeDesk({
               </IconButton>
             </header>
             <FlowForm
-              key={`${stage.flow}:${stage.aidKind ?? ""}:${stage.quizScope ?? ""}`}
+              key={`${stage.flow}:${stage.aidKind ?? ""}:${stage.quizScope ?? ""}:${stage.focus?.scope ?? ""}:${stage.focus?.difficulty ?? ""}`}
               flow={stage.flow}
               notebookId={notebookId}
               sourceIds={sourceIds}
               quizScope={stage.quizScope}
+              focus={stage.focus}
               aidKind={stage.aidKind}
               onDone={(gen) => {
                 setStage({ type: "open", gen });
@@ -274,11 +280,22 @@ export default function PracticeDesk({
           </section>
         )}
 
+        {stage.type === "planned" && (
+          <section className="practice-sheet">
+            <header className="practice-sheet-head">
+              <h1>Today’s cards</h1>
+              <IconButton size="sm" aria-label="Close" onClick={close}><X size={ICON.md} aria-hidden="true" /></IconButton>
+            </header>
+            <PlannedReview key={stage.session.kind + stage.session.id} session={stage.session} onDone={close} />
+          </section>
+        )}
+
         {stage.type === "open" && (
           <section className="practice-sheet" aria-label={stage.gen.title}>
             <header className="practice-sheet-head">
               <h1>{stage.gen.title}</h1>
               <div className="practice-sheet-actions">
+                <SharePractice generation={stage.gen} />
                 <ExportMenu gen={stage.gen} />
                 <IconButton size="sm" aria-label="Close" onClick={close}>
                   <X size={ICON.md} aria-hidden="true" />
@@ -313,10 +330,11 @@ export default function PracticeDesk({
         <ExamPlan
           notebookId={notebookId}
           version={version}
-          onOpenDeck={open}
+          onOpenDeck={(session) => go({ type: "planned", session })}
           onPractice={(topic) => openFlow("quiz", { quizScope: topic ?? "" })}
           onMockExam={() => openFlow("exam")}
         />
+        <Readiness notebookId={notebookId} version={version} onStart={(focus) => openFlow("quiz", { focus })} />
         <StudyStanding notebookId={notebookId} version={version} onPractice={(topic) => openFlow("quiz", { quizScope: topic })} />
       </aside>
 

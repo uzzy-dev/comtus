@@ -21,7 +21,8 @@ import { ENTER, SPRING } from "../fx";
 import { playSfx } from "../companion/sfx";
 import { cueCompad } from "../../lib/activity";
 import { ErrorNote, LampPulse } from "../ui";
-import { AssessmentContent } from "../../components/AssessmentContent";
+import MistakeContext from "../MistakeContext";
+import { AssessmentContent, AssessmentGraph } from "../../components/AssessmentContent";
 import "./flashcard-review.css";
 import { ICON } from "../../ui/iconScale";
 
@@ -52,7 +53,13 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
  * returns at the back of the queue until it sticks. Scheduling lives in
  * src/lib/srs.ts; this component only drives the session.
  */
-export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookId: string }) {
+export function FlashcardsView({ gen, notebookId, plannedIds, plannedKind, onComplete }: {
+  gen: Generation;
+  notebookId: string;
+  plannedIds?: string[];
+  plannedKind?: "learn" | "review";
+  onComplete?: () => void;
+}) {
   const sfxOn = useSettings((s) => s.companionSfx !== false);
   const [cards, setCards] = useState<Flashcard[]>(() => (gen.payload as FlashcardsPayload)?.cards ?? []);
   const [progress, setProgress] = useState<Map<string, CardProgress> | null>(null);
@@ -65,6 +72,7 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
   // New cards were held back to the exam pace; the rest come on later days.
   const [paced, setPaced] = useState(false);
   const rating = useRef(false);
+  const reviewRoot = useRef<HTMLDivElement>(null);
 
   const deck = useMemo(() => ({ id: gen.id, notebookId }), [gen.id, notebookId]);
   // Each cloze number is its own card with its own schedule.
@@ -84,7 +92,10 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
         const days = notebook?.examAt ? daysUntil(notebook.examAt, now) : -1;
         const unseen = initialCards.filter((c) => !rows.has(c.id)).length;
         const newLimit = days > 0 ? newCardPace(unseen, days) : Infinity;
-        const queue = buildReviewQueue(initialCards, rows, now, newLimit);
+        const selected = plannedIds && new Set(plannedIds);
+        const queue = selected
+          ? buildReviewQueue(initialCards.filter((c) => selected.has(c.id) && rows.has(c.id) === (plannedKind === "review")), rows, now)
+          : buildReviewQueue(initialCards, rows, now, newLimit);
         setExamAt(days >= 0 ? notebook?.examAt : undefined);
         setPaced(days > 0 && unseen > newLimit);
         setProgress(rows);
@@ -96,7 +107,7 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
     return () => {
       current = false;
     };
-  }, [gen.id, gen.payload, notebookId]);
+  }, [gen.id, gen.payload, notebookId, plannedIds, plannedKind]);
 
   const currentId = session?.queue[0];
   const card = currentId ? cardsById.get(currentId) : undefined;
@@ -107,6 +118,10 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
     playSfx("unlock", sfxOn);
     cueCompad("deck-done");
   }, [finished, sfxOn]);
+
+  useEffect(() => {
+    if (progress && (!session || finished)) onComplete?.();
+  }, [finished, onComplete, progress, session]);
 
   const flip = useCallback(() => {
     setFlipped((f) => !f);
@@ -155,7 +170,10 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      const root = reviewRoot.current;
+      if (!root || root.closest("[hidden]") || target?.closest("input, textarea, select, [contenteditable], summary")) return;
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (dialogs.length > 0 && !dialogs[dialogs.length - 1].contains(root)) return;
       if (e.code === "Space") {
         // A focused button already activates on Space; don't flip twice.
         if (target?.closest("button, a")) return;
@@ -209,6 +227,7 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
   const nextDue = describeNextDue(status.nextDueAt, now);
 
   if (!session || finished) {
+    if (plannedIds) return <LampPulse label="Checking the next deck…" />;
     const reviewed = session?.seen.size ?? 0;
     const relearned = session?.relearned.size ?? 0;
     return (
@@ -268,7 +287,7 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
   const previews = previewIntervals(cardProgress, now, examAt);
 
   return (
-    <div className="fc-review">
+    <div className="fc-review" ref={reviewRoot}>
       <div className="fc-meta">
         <span className="fc-meta-count">
           {plural(remaining, "card")} left
@@ -285,6 +304,7 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
         <span style={{ ["--done" as string]: answered / Math.max(1, answered + remaining) }} />
       </div>
 
+      {card.graph && <AssessmentGraph graph={card.graph} />}
       <div key={card.id} className="fc-stage">
         <motion.button
           type="button"
@@ -314,6 +334,7 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
         </motion.button>
       </div>
 
+      {flipped && card.generationId && <MistakeContext key={card.id} card={card} notebookId={notebookId} />}
       {saveError && <ErrorNote>{saveError}</ErrorNote>}
 
       {flipped ? (
@@ -338,9 +359,9 @@ export function FlashcardsView({ gen, notebookId }: { gen: Generation; notebookI
           <Button onClick={flip} icon={<Stack size={ICON.md} aria-hidden="true" />}>
             Show answer
           </Button>
-          <Button variant="ghost" size="sm" icon={<Plus size={ICON.sm} aria-hidden="true" />} onClick={() => setAddOpen(true)}>
+          {!plannedIds && <Button variant="ghost" size="sm" icon={<Plus size={ICON.sm} aria-hidden="true" />} onClick={() => setAddOpen(true)}>
             Add card
-          </Button>
+          </Button>}
         </div>
       )}
       {addDialog}

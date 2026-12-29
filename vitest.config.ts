@@ -6,6 +6,7 @@ import pkg from "./package.json";
 // is pure logic and runs in node, where a file costs about 2.6s instead of 18s:
 // jsdom boot, not the assertions, is what makes the suite slow.
 const DOM_LIB_TESTS = [
+  "backupStatus",
   "compatRoute",
   "desktop",
   "lazyChunk",

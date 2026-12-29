@@ -49,6 +49,7 @@ export function fromDateInput(value: string): number | null {
 /** Sets or clears (null) a notebook's exam. */
 export async function setNotebookExam(notebookId: string, examAt: number | null, examName = ""): Promise<void> {
   await db.notebooks.update(notebookId, {
+    examEditedAt: Date.now(),
     examAt: examAt === null ? undefined : startOfLocalDay(examAt),
     examName: examAt === null ? undefined : examName.trim() || undefined,
     updatedAt: Date.now(),

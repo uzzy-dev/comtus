@@ -38,6 +38,7 @@ import { FIRST_TOPUP_OFFER, STUDY_PLANS, decodePassInfo, passSummary, planTierFo
 import PayPalCheckout from "./PayPalCheckout";
 import ExternalLink from "./ExternalLink";
 import RecoverPass from "./RecoverPass";
+import { PassBalance, PassPreview } from "../checkout/PassUsage";
 import { trackEvent } from "../lib/analytics";
 import { isTauri } from "../lib/desktop";
 import { requestUpdateCheck } from "./useUpdater";
@@ -943,7 +944,8 @@ export default function SettingsModal({
               {(() => {
                 const isPro = s.hasProPlan();
                 const planTier = s.planTier;
-                const passInfo = decodePassInfo(s.anthropicKey || s.activePassCode);
+                const passToken = s.activePassCode || s.anthropicKey;
+                const passInfo = decodePassInfo(passToken);
                 const included = passInfo ? passSummary(passInfo) : "Hosted pass active";
 
                 if (isPro) {
@@ -972,6 +974,7 @@ export default function SettingsModal({
                         </div>
                       </div>
 
+                      {passInfo && <PassBalance key={passToken} token={passToken} />}
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span className="text-label text-muted">
                           Active model: <span className="text-brass">{draft.anthropicModel === "claude-sonnet-5-5" ? "Claude Sonnet 5.5" : "Claude Opus 5.5"}</span>
@@ -1062,6 +1065,7 @@ export default function SettingsModal({
                       </div>
                     </div>
 
+                    <PassPreview plan={selectedPlan} />
                     {/* PayPal Smart Checkout */}
                     <div className="rounded-[var(--radius-dialog)] border border-hairline bg-ground/80 p-3.5 space-y-2.5">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
@@ -1084,7 +1088,7 @@ export default function SettingsModal({
                             payment there, then paste the access pass below. Your notebooks and keys
                             stay on this device throughout.
                           </p>
-                          <ExternalLink href={`${API_ORIGIN}/checkout`} className={btnLamp}>
+                          <ExternalLink href={`${API_ORIGIN}/checkout?plan=${selectedPlan.id}`} className={btnLamp}>
                             Top up in your browser
                           </ExternalLink>
                         </div>

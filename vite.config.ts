@@ -110,11 +110,15 @@ function compatRelay(): Plugin {
 }
 
 function stampSwVersion(): Plugin {
+  let outDir = "dist";
   return {
     name: "stamp-sw-version",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
       try {
-        const p = resolve(import.meta.dirname ?? process.cwd(), "dist/sw.js");
+        const p = resolve(outDir, "sw.js");
         const stamped = readFileSync(p, "utf8").replace(
           "__SW_VERSION__",
           `comtus-shell-${Date.now().toString(36)}`,

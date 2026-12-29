@@ -32,6 +32,7 @@ export function cueCompad(cue: CompadCue): void {
 }
 
 export const WORK_SAVED = "comtus:work-saved";
+export const NOTEBOOK_SYNCED = "comtus:notebook-synced";
 
 /** Saved work in a notebook was added, removed or restored (a note from chat
  *  or the reader, a deck from quiz misses, a delete in the study tools), so

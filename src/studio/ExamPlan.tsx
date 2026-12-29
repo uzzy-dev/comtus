@@ -1,13 +1,14 @@
 import { useEffect, useId, useState } from "react";
 import { CalendarBlank, PencilSimple } from "@phosphor-icons/react";
-import { notebookStanding } from "../lib/attempts";
+import { topicStanding } from "../lib/attempts";
 import { reviewCards } from "../lib/cloze";
 import { db } from "../lib/db";
 import { daysUntil, examCountdown, examDateLabel, fromDateInput, setNotebookExam, toDateInput } from "../lib/exam";
-import { startOfLocalDay } from "../lib/srs";
+import { progressId, startOfLocalDay } from "../lib/srs";
 import { buildPlan, type PlanItem, type StudyPlan } from "../lib/studyPlan";
-import type { FlashcardsPayload, Generation, Notebook } from "../lib/types";
+import type { FlashcardsPayload, Notebook } from "../lib/types";
 import { Button, Dialog, Field, Input } from "../ui";
+import type { PlannedSession } from "./PlannedReview";
 import { ErrorNote } from "./ui";
 import { ICON } from "../ui/iconScale";
 
@@ -28,58 +29,81 @@ export default function ExamPlan({
   notebookId: string;
   /** Bump to re-read after studying. */
   version: number;
-  onOpenDeck: (deck: Generation) => void;
+  onOpenDeck: (deck: PlannedSession) => void;
   onPractice: (topic?: string) => void;
   onMockExam: () => void;
 }) {
   const [notebook, setNotebook] = useState<Notebook | null>(null);
   const [plan, setPlan] = useState<StudyPlan | null>(null);
-  const [decks, setDecks] = useState<Map<string, Generation>>(new Map());
+  const [sessions, setSessions] = useState<Partial<Record<"learn" | "review", PlannedSession>>>({});
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [editing, setEditing] = useState(false);
   const [reload, setReload] = useState(0);
   const titleId = useId();
 
   useEffect(() => {
     let current = true;
+    setStatus("loading");
     void (async () => {
       const nb = await db.notebooks.get(notebookId);
       if (!current) return;
-      setNotebook(nb ?? null);
       if (!nb?.examAt) {
+        setNotebook(nb ?? null);
         setPlan(null);
+        setStatus("ready");
         return;
       }
-      const [gens, progress, attempts, standing] = await Promise.all([
+      const [gens, progress, attempts] = await Promise.all([
         db.generations.where("notebookId").equals(notebookId).toArray(),
         db.cardProgress.where("notebookId").equals(notebookId).toArray(),
         db.attempts.where("notebookId").equals(notebookId).toArray(),
-        notebookStanding(notebookId),
       ]);
       if (!current) return;
       const deckRows = gens.filter((g) => g.kind === "flashcards");
-      setDecks(new Map(deckRows.map((g) => [g.id, g])));
-      setPlan(
-        buildPlan({
-          now: Date.now(),
-          examAt: nb.examAt,
-          decks: deckRows.map((g) => ({
-            id: g.id,
-            title: g.title,
-            cards: reviewCards((g.payload as FlashcardsPayload)?.cards ?? []),
-          })),
-          progress,
-          standing,
-          attempts,
-        }),
-      );
+      const now = Date.now();
+      const decks = deckRows.map((g) => ({
+        id: g.id,
+        title: g.title,
+        cards: reviewCards((g.payload as FlashcardsPayload)?.cards ?? []),
+      }));
+      const next = buildPlan({ now, examAt: nb.examAt, decks, progress, standing: topicStanding(attempts), attempts });
+      const byCard = new Map(progress.map((row) => [row.id, row]));
+      const sessions: Partial<Record<"learn" | "review", PlannedSession>> = {};
+      for (const item of next.items) {
+        if (item.kind !== "learn" && item.kind !== "review") continue;
+        let left = item.kind === "learn" ? item.count : item.due;
+        const batches = decks.map((deck, index) => ({
+          gen: deckRows[index],
+          ids: deck.cards.filter((card) => {
+            const row = byCard.get(progressId(deck.id, card.id));
+            return item.kind === "learn" ? !row : row && row.dueAt <= now;
+          }).map((card) => card.id),
+        })).sort((a, b) => b.ids.length - a.ids.length);
+        for (const batch of batches) {
+          batch.ids = batch.ids.slice(0, left);
+          left -= batch.ids.length;
+        }
+        sessions[item.kind] = { id: item.deckId, kind: item.kind, batches: batches.filter((b) => b.ids.length) };
+      }
+      setSessions(sessions);
+      setNotebook(nb);
+      setPlan(next);
+      setStatus("ready");
     })().catch(() => {
-      if (current) setPlan(null);
+      if (current) setStatus("failed");
     });
     return () => {
       current = false;
     };
   }, [notebookId, version, reload]);
 
+  if (status === "loading") return <p aria-live="polite" aria-busy="true" className="text-small text-muted">Checking your plan…</p>;
+  if (status === "failed") return (
+    <section className="exam-plan">
+      <ErrorNote>Your study plan could not be loaded.</ErrorNote>
+      <Button variant="ghost" size="sm" onClick={() => setReload((n) => n + 1)}>Retry</Button>
+    </section>
+  );
   if (!notebook) return null;
 
   const dialog = editing && (
@@ -156,9 +180,10 @@ export default function ExamPlan({
               <PlanRow
                 key={item.kind}
                 item={item}
-                onDeck={(id) => {
-                  const deck = decks.get(id);
-                  if (deck) onOpenDeck(deck);
+                onDeck={() => {
+                  if (item.kind !== "review" && item.kind !== "learn") return;
+                  const session = sessions[item.kind];
+                  if (session) onOpenDeck(session);
                 }}
                 onPractice={onPractice}
                 onMockExam={onMockExam}
@@ -181,7 +206,7 @@ function PlanRow({
   onMockExam,
 }: {
   item: PlanItem;
-  onDeck: (id: string) => void;
+  onDeck: () => void;
   onPractice: (topic?: string) => void;
   onMockExam: () => void;
 }) {
@@ -194,13 +219,13 @@ function PlanRow({
       title = `Review ${plural(item.due, "card")}`;
       detail = `About ${item.minutes} min${item.decks > 1 ? ` across ${item.decks} decks` : ` in ${item.deckTitle}`}`;
       action = "Review";
-      run = () => onDeck(item.deckId);
+      run = onDeck;
       break;
     case "learn":
       title = `Learn ${plural(item.count, "new card")}`;
       detail = "Enough each day to see every card before the exam";
       action = "Start";
-      run = () => onDeck(item.deckId);
+      run = onDeck;
       break;
     case "practice":
       title = `Practice ${item.topic}`;

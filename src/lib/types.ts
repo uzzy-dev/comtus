@@ -18,6 +18,9 @@ export interface Notebook {
   examAt?: number;
   /** What the exam is called ("Midterm", "Board exam"); optional. */
   examName?: string;
+  /** Independent from general activity so a chat cannot supersede a synced edit. */
+  examEditedAt?: number;
+  nameEditedAt?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -307,6 +310,10 @@ export interface Flashcard {
   front: string;
   back: string;
   topic?: string;
+  graph?: QuestionGraph;
+  sourceHint?: string;
+  generationId?: string;
+  questionId?: string;
 }
 
 export interface FlashcardsPayload {

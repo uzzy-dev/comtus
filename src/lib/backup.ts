@@ -81,10 +81,6 @@ function notebookFilename(name: string): string {
   return `${slug}-comtus-${new Date().toISOString().slice(0, 10)}.json`;
 }
 
-function markBackedUp(): void {
-  useSettings.getState().update({ lastBackupAt: Date.now() });
-}
-
 const JSON_FILE = { name: "JSON", extensions: ["json"], mime: "application/json" };
 
 /** Native save dialog on Tauri, browser download otherwise. False = cancelled. */
@@ -92,8 +88,10 @@ const saveJson = (json: string, filename: string) => saveTextFile(json, filename
 
 /** Full local store → a file. */
 export async function exportBackup(): Promise<boolean> {
-  const saved = await saveJson(JSON.stringify(await buildPayload()), backupFilename());
-  if (saved) markBackedUp();
+  const started = Date.now();
+  const snapshot = await db.transaction("r", db.tables, buildPayload);
+  const saved = await saveJson(JSON.stringify(snapshot), backupFilename());
+  if (saved) useSettings.getState().update({ lastBackupAt: started });
   return saved;
 }
 
@@ -135,7 +133,9 @@ function validGenerationPayload(kind: unknown, p: Record<string, unknown>): bool
         Array.isArray(p.criteria) && p.criteria.every((c) => isRecord(c) && isStr(c.name) && isNum(c.score) && isNum(c.max) && isStr(c.comment)) &&
         isStrList(p.strengths) && isStrList(p.improvements) && isStr(p.reasoning);
     case "flashcards":
-      return Array.isArray(p.cards) && p.cards.every((c) => isRecord(c) && isStr(c.id) && isStr(c.front) && isStr(c.back));
+      return Array.isArray(p.cards) && p.cards.every((c) => isRecord(c) && isStr(c.id) && isStr(c.front) && isStr(c.back) &&
+        optional(c.topic, isStr) && optional(c.sourceHint, isStr) && optional(c.generationId, isStr) &&
+        optional(c.questionId, isStr) && optional(c.graph, (graph) => validateQuestionGraph(graph) !== null));
     case "presentation":
     case "slideshow":
       // Decks are saved as the model returned them; the viewer tolerates gaps but not wrong types.
@@ -183,6 +183,8 @@ export function validateBackupPayload(payload: unknown): asserts payload is Back
       if (!isRecord(row) || typeof row.id !== "string" || !row.id || ids.has(row.id)) throw invalid();
       ids.add(row.id);
       if (table !== "notebooks" && (typeof row.notebookId !== "string" || !row.notebookId)) throw invalid();
+      if (table === "notebooks" && (!optional(row.examAt, isNum) || !optional(row.examName, isStr) ||
+          !optional(row.examEditedAt, isNum) || !optional(row.nameEditedAt, isNum))) throw invalid();
       const [strings, numbers] = fields[table];
       if (strings.some((key) => typeof row[key] !== "string") || numbers.some((key) => typeof row[key] !== "number" || !Number.isFinite(row[key]))) throw invalid();
       if (row.updatedAt !== undefined && (typeof row.updatedAt !== "number" || !Number.isFinite(row.updatedAt))) throw invalid();
@@ -234,6 +236,9 @@ export async function assertBackupOwnership(payload: BackupPayload, allowCollidi
         for (const citation of (row.citations ?? []) as Array<{ sourceId?: string }>) refs.push(["sources", citation.sourceId]);
       }
       if (table === "cardProgress" || table === "attempts") refs.push(["generations", row.generationId]);
+      if (table === "generations" && row.kind === "flashcards") {
+        for (const card of (row.payload as FlashcardsPayload).cards) refs.push(["generations", card.generationId]);
+      }
       for (const [target, id] of refs) {
         if (typeof id !== "string") continue;
         const references = [incoming.get(target)?.get(id), await db[target].get(id)];
@@ -394,7 +399,10 @@ export function copyNotebookPayload(payload: BackupPayload, newId = uid, now = D
       if (g.kind === "flashcards" && g.id.startsWith("misses-")) {
         const cards = (g.payload as FlashcardsPayload | undefined)?.cards ?? [];
         copy.payload = {
-          cards: cards.map((c) => ({ ...c, id: card(g.id, c.id) })),
+          cards: cards.map((c) => ({
+            ...c, id: card(g.id, c.id),
+            ...(c.generationId ? { generationId: gen(c.generationId) } : {}),
+          })),
         } satisfies FlashcardsPayload;
       }
       return copy;

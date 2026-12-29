@@ -215,6 +215,7 @@ export async function groundContext(
   notebookId: string,
   query: string,
   sourceIds?: string[],
+  tokenBudget?: number,
 ): Promise<RetrievalResult> {
   let sources = await db.sources.where("notebookId").equals(notebookId).toArray();
   if (sourceIds !== undefined) {
@@ -224,14 +225,14 @@ export async function groundContext(
   if (sources.length === 0) return { docs: [], mode: "full" };
 
   const totalTokens = sources.reduce((s, src) => s + src.tokens, 0);
-  if (totalTokens <= FULL_CONTEXT_TOKEN_BUDGET) {
+  if (totalTokens <= (tokenBudget ?? FULL_CONTEXT_TOKEN_BUDGET)) {
     return {
       docs: sources.map((source) => ({ source, text: source.content })),
       mode: "full",
     };
   }
 
-  const picked = pickChunks(await indexFor(notebookId, sources), query);
+  const picked = pickChunks(await indexFor(notebookId, sources), query, tokenBudget);
 
   // Stitch picked chunks back per source, in reading order.
   const bySource = new Map<string, Chunk[]>();

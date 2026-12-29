@@ -7,6 +7,7 @@ import { usePageMeta } from "../lib/usePageMeta";
 import { trackEvent } from "../lib/analytics";
 import { Check, Copy, ShieldCheck } from "@phosphor-icons/react";
 import { ICON } from "../ui/iconScale";
+import { PassPreview } from "./PassUsage";
 
 export default function HostedCheckout() {
   const [params] = useSearchParams();
@@ -89,7 +90,9 @@ export default function HostedCheckout() {
               </span>
             </div>
             <p className="mt-1 text-small text-muted">{plan.desc} The pass never expires. One-time payment, no automatic renewal.</p>
-            <p className="mt-3 text-body text-ink">{FIRST_TOPUP_OFFER}</p>          </div>
+            <p className="mt-3 text-body text-ink">{FIRST_TOPUP_OFFER}</p>
+            <PassPreview plan={plan} />
+          </div>
 
           <PayPalCheckout
             plan={plan}

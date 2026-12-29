@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { db } from "../lib/db";
+import { NOTEBOOK_SYNCED } from "../lib/activity";
 import type { Notebook as NotebookRow } from "../lib/types";
 import { applyCitationOpen, loadLayout, saveLayout, type LayoutMode } from "./layout";
 
@@ -44,7 +45,7 @@ export function useNotebookDesk(notebookId?: string) {
     const trimmed = name.trim();
     if (!trimmed || !notebook || !notebookId || notebook.id !== notebookId) return;
     const renamedId = notebookId;
-    await db.notebooks.update(renamedId, { name: trimmed });
+    await db.notebooks.update(renamedId, { name: trimmed, nameEditedAt: Date.now() });
     setNotebook((current) =>
       current?.id === renamedId ? { ...current, name: trimmed } : current,
     );
@@ -115,6 +116,24 @@ export function useNotebookDesk(notebookId?: string) {
   const clearPendingChat = useCallback(() => dropParams("chat"), [dropParams]);
 
   const bumpSources = useCallback(() => setSourcesVersion((value) => value + 1), []);
+  useEffect(() => {
+    if (!notebookId) return;
+    let active = true;
+    function refresh(event: Event) {
+      if (!(event instanceof CustomEvent) || event.detail !== notebookId || !notebookId) return;
+      bumpSources();
+      void db.notebooks.get(notebookId).then((current) => {
+        if (active && current) setNotebook(current);
+      }).catch(() => {
+        if (active) setLoadError("Reopen the notebook to see the synced changes.");
+      });
+    }
+    window.addEventListener(NOTEBOOK_SYNCED, refresh);
+    return () => {
+      active = false;
+      window.removeEventListener(NOTEBOOK_SYNCED, refresh);
+    };
+  }, [bumpSources, notebookId]);
   const requestImport = useCallback(() => setImportTick((value) => value + 1), []);
   const consumeImport = useCallback(() => setImportTick(0), []);
   const clearPendingView = useCallback(() => setPendingView(null), []);

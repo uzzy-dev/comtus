@@ -66,7 +66,22 @@ function mergeDeck(local: Generation, incoming: Generation): Generation | null {
  *  keep this device's copy. */
 export function pickRow(table: Table, local: Row, incoming: Row): Row | null {
   switch (table) {
-    case "notebooks":
+    case "notebooks": {
+      // Only fall back to activity time for legacy rows where neither side
+      // tracks that field. Clearing an exam is also a dated edit.
+      const newer = (key: string) => (stamp(incoming, key) || stamp(local, key))
+        ? stamp(incoming, key) > stamp(local, key)
+        : stamp(incoming) > stamp(local);
+      const name = newer("nameEditedAt");
+      const exam = newer("examEditedAt");
+      if (!name && !exam && stamp(incoming) <= stamp(local)) return null;
+      return {
+        ...local,
+        updatedAt: Math.max(stamp(local), stamp(incoming)),
+        ...(name && { name: incoming.name, nameEditedAt: incoming.nameEditedAt }),
+        ...(exam && { examAt: incoming.examAt, examName: incoming.examName, examEditedAt: incoming.examEditedAt }),
+      };
+    }
     case "chatSessions":
     case "highlights":
       return stamp(incoming) > stamp(local) ? incoming : null;

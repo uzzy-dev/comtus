@@ -5,6 +5,7 @@ import { groundContext, type GroundingDoc } from "./retrieval";
 import { buildSearchQuery, searchWeb } from "./webSearch";
 import { webSearchGroundingClause, webSearchUserReminder } from "./webSearchPrompt";
 import { compatFetchBase } from "./compatRoute";
+import { trialEnabled, trialIdentity, type TrialStatus } from "./trial";
 /**
  * The lamp. Two ways to light it:
  *  - Anthropic (official SDK): adaptive thinking, streaming with visible
@@ -388,6 +389,7 @@ Grounding mode: ${
 /* ── Grounded chat ────────────────────────────────────────── */
 
 export interface StreamChatArgs extends CallSettings {
+  trial?: boolean;
   notebookId: string;
   notebookName: string;
   history: { role: "user" | "assistant"; content: string }[];
@@ -403,13 +405,42 @@ export interface StreamChatArgs extends CallSettings {
 }
 
 export interface ChatReply {
+  trial?: TrialStatus;
   text: string;
   thinking: string;
   citations: Citation[];
   webSearch?: WebSearchMeta;
 }
 
+async function askTrial(args: StreamChatArgs): Promise<ChatReply> {
+  if (!trialEnabled()) throw new Error("The study trial is unavailable.");
+  if (args.question.length > 800) throw new Error("Use 800 characters or fewer for a trial question.");
+  const context = await groundContext(args.notebookId, args.question, args.sourceIds, 1800);
+  const docs = context.docs.filter((doc) => doc.text.trim()).slice(0, 4);
+  if (!docs.length) throw new Error("Select a text source for the study trial.");
+  const response = await fetch("/api/anthropic?p=trial", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...trialIdentity(), question: args.question, excerpts: docs.map((doc) => doc.text) }),
+    signal: args.signal,
+    redirect: "error",
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(data?.content)) {
+    throw new Error(data?.error || "The study trial is unavailable. Choose a model to continue.");
+  }
+  const message = data as Anthropic.Message;
+  const text = message.content.map((block) => block.type === "text" ? block.text : "").join("").trim();
+  if (!text) throw new Error("The trial returned an empty answer.");
+  const citations = mapCitations(message, docs).map((citation) =>
+    context.mode === "retrieved" ? { ...citation, startChar: undefined, endChar: undefined } : citation,
+  );
+  args.onText?.(text, text);
+  return { text, citations, thinking: "", trial: { remaining: data.remaining, invite: data.invite } };
+}
+
 export async function streamChat(args: StreamChatArgs): Promise<ChatReply> {
+  if (args.trial) return askTrial(args);
   const { docs: groundedDocs, mode } = await groundContext(args.notebookId, args.question, args.sourceIds);
   let docs = groundedDocs;
 
@@ -726,7 +757,7 @@ export async function generateJSON<T>(args: GenerateArgs): Promise<T> {
     const response = await createCompatNonStream(args, [
       { role: "system", content: args.system },
       { role: "user", content: prompt },
-    ]);
+    ], args.signal);
     return response;
   };
 

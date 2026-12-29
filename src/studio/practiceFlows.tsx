@@ -2,6 +2,7 @@ import {
   BookOpen,
   Briefcase,
   ClockCounterClockwise,
+  ChalkboardTeacher,
   GraduationCap,
   ListChecks,
   Question,
@@ -16,6 +17,8 @@ import type {
   NotePayload,
   QuizPayload,
 } from "../lib/types";
+import type { Focus } from "../lib/readiness";
+import TeachBack from "./TeachBack";
 import { QuizConfigForm, QuizTaker } from "./generators/QuizFlow";
 import { ExamConfigForm, ExamRunner } from "./generators/ExamFlow";
 import { EssayConfigForm, EssayFeedback } from "./generators/EssayFlow";
@@ -31,7 +34,7 @@ import {
 /** The study tools both desks offer: the study tools pane in Understand, and
  *  the Practice desk, which runs them in place instead of in a dialog. */
 
-export type Flow = "quiz" | "exam" | "essay" | "flashcards" | "presentation" | "aids";
+export type Flow = "teach" | "quiz" | "exam" | "essay" | "flashcards" | "presentation" | "aids";
 
 export const DOCUMENT_TOOLS: { kind: GenerationKind; icon: typeof BookOpen; name: string; line: string }[] = [
   { kind: "study-guide", icon: BookOpen, name: "Study guide", line: "The main ideas, in the order to learn them." },
@@ -51,6 +54,7 @@ export const PRACTICE_TOOLS: {
 }[] = [
   { flow: "quiz", icon: ListChecks, name: "Practice quiz", line: "Check what you know" },
   { flow: "flashcards", icon: Stack, name: "Flashcards", line: "Remember the key ideas" },
+  { flow: "teach", icon: ChalkboardTeacher, name: "Teach Back", line: "Explain a concept in your words" },
   { flow: "exam", icon: GraduationCap, name: "Mock exam", line: "Practice under time pressure" },
 ];
 
@@ -58,6 +62,7 @@ export const PRACTICE_TOOLS: {
 export const PRACTICE_KINDS = new Set<GenerationKind>(["quiz", "exam", "flashcards", "essay-review"]);
 
 export const FLOW_TITLES: Record<Flow, string> = {
+  teach: "Teach Back",
   quiz: "Quiz",
   exam: "Mock exam",
   essay: "Essay coach",
@@ -72,6 +77,7 @@ export function FlowForm({
   notebookId,
   sourceIds,
   quizScope,
+  focus,
   aidKind,
   onDone,
   onCancel,
@@ -81,6 +87,7 @@ export function FlowForm({
   notebookId: string;
   sourceIds?: string[];
   quizScope?: string;
+  focus?: Focus;
   aidKind?: GenerationKind;
   onDone: (gen: Generation) => void;
   onCancel: () => void;
@@ -88,8 +95,10 @@ export function FlowForm({
 }) {
   const shared = { notebookId, sourceIds, onDone, onCancel };
   switch (flow) {
+    case "teach":
+      return <TeachBack notebookId={notebookId} sourceIds={sourceIds} onCancel={onCancel} />;
     case "quiz":
-      return <QuizConfigForm {...shared} defaultScope={quizScope} />;
+      return <QuizConfigForm {...shared} defaultScope={quizScope} focus={focus} />;
     case "exam":
       return <ExamConfigForm {...shared} />;
     case "essay":

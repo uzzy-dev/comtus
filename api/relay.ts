@@ -53,7 +53,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
   return origin && ALLOWED_ORIGINS.has(origin)
     ? {
         "access-control-allow-origin": origin,
-        "access-control-allow-headers": "content-type",
+        "access-control-allow-headers": "content-type,x-comtus-slot",
         "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
         vary: "origin",
       }
@@ -112,6 +112,88 @@ async function storedParts(id: string, meta: Meta): Promise<number> {
 
 const intParam = (value: string | null) => (value !== null && /^\d{1,9}$/.test(value) ? Number(value) : NaN);
 
+// Cloud slots are separate from one-shot transfers. Only a random capability
+// travels in the header. The client keeps an independent encryption secret.
+const SYNC_SECONDS = 30 * 86400;
+const PRACTICE_SECONDS = 7 * 86400;
+const SLOT = /^[0-9A-HJKMNP-TV-Z]{24}$/;
+const UPDATE_SLOT = `
+  local current = redis.call('GET', KEYS[1])
+  if not current or string.sub(current, 1, 36) ~= ARGV[1] then return 0 end
+  redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3])
+  return 1`;
+
+// Keep only the latest 100 voluntary submissions. A retry of the same
+// encrypted submission is idempotent and cannot extend the room's life.
+const RECORD_SCORE = `
+  local ttl = redis.call('TTL', KEYS[1])
+  if ttl < 1 then return 0 end
+  local scores = redis.call('GET', KEYS[2]) or ''
+  if string.find(scores, ARGV[1], 1, true) then return 1 end
+  local next = ARGV[1] .. ',' .. scores
+  local pos = 0
+  for i = 1,100 do
+    pos = string.find(next, ',', pos + 1, true)
+    if not pos then break end
+  end
+  if pos then next = string.sub(next, 1, pos) end
+  redis.call('SET', KEYS[2], next, 'EX', ttl)
+  return 1`;
+
+async function cloudSlot(req: Request, params: URLSearchParams, origin: string | null) {
+  const kind = params.get("slot");
+  const token = req.headers.get("x-comtus-slot") ?? "";
+  const fail = (status: number, error: string) => reply(status, { error }, origin);
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return fail(403, "Origin not permitted.");
+  if ((kind !== "practice" && kind !== "sync") || !SLOT.test(token)) return fail(400, "Invalid pairing or study code.");
+  const scores = params.has("scores");
+  if (scores && kind !== "practice") return fail(400, "Scores require a practice link.");
+  const read = req.method === "GET";
+  if (!(await withinBudget(req, read ? "slotRead" : scores ? "score" : "slotWrite", read ? 300 : scores ? 120 : 40))) {
+    return fail(429, "Too many requests. Try again within the hour.");
+  }
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  const key = `relay:${kind}:{${hash}}`;
+  const results = key + ":scores";
+  const expired = () => fail(404, "The code is incorrect or has expired.");
+  if (read) {
+    const saved = await redis(["GET", key]);
+    if (typeof saved !== "string") return expired();
+    if (scores) {
+      const list = await redis(["GET", results]);
+      return reply(200, typeof list === "string" ? list.split(",").filter(Boolean) : [], origin);
+    }
+    return reply(200, { version: saved.slice(0, 36), text: saved.slice(36) }, origin);
+  }
+  if (req.method === "DELETE" && kind === "sync") {
+    await redis(["DEL", key]);
+    return reply(204, null, origin);
+  }
+  if (req.method !== "POST" && !(kind === "sync" && req.method === "PUT")) return fail(405, "Method not allowed.");
+  const max = scores ? 384 : PART_CHARS;
+  if (Number(req.headers.get("content-length")) > max) return fail(413, "Upload too large.");
+  const text = await req.text();
+  if (text.length > max) return fail(413, "Upload too large.");
+  if (text.length < 38 || !BASE64URL.test(text)) return fail(400, "Expected sealed text.");
+  if (scores) {
+    const recorded = await redis(["EVAL", RECORD_SCORE, 2, key, results, text]);
+    return recorded === 1 ? reply(204, null, origin) : expired();
+  }
+  const version = crypto.randomUUID();
+  if (req.method === "POST") {
+    const ttl = kind === "practice" ? PRACTICE_SECONDS : SYNC_SECONDS;
+    const created = await redis(["SET", key, version + text, "EX", ttl, "NX"]);
+    if (created !== "OK") return fail(409, "That code is in use. Please try again.");
+    return reply(201, { version }, origin);
+  }
+  const prior = params.get("version") ?? "";
+  if (!/^[a-f0-9-]{36}$/.test(prior)) return fail(400, "A sync version is required.");
+  const changed = await redis(["EVAL", UPDATE_SLOT, 1, key, prior, version + text, SYNC_SECONDS]);
+  if (changed !== 1) return fail(409, "The cloud copy changed. Sync again to merge the latest edits.");
+  return reply(200, { version }, origin);
+}
+
 export default async function handler(req: Request): Promise<Response> {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return reply(204, null, origin);
@@ -120,6 +202,13 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   const params = new URL(req.url).searchParams;
+  if (params.has("slot")) {
+    try {
+      return await cloudSlot(req, params, origin);
+    } catch {
+      return reply(502, { error: "The relay couldn't be reached. Try again." }, origin);
+    }
+  }
   const id = params.get("id") ?? "";
   if (!ID.test(id)) return reply(400, { error: "That transfer id isn't valid." }, origin);
 

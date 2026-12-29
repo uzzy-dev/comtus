@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Trash } from "@phosphor-icons/react";
-import { db, deleteNotebook } from "../lib/db";
+import { deleteNotebook } from "../lib/db";
+import { useBackupReminder } from "../lib/backupStatus";
 import { exportBackup, importBackup, importBackupNative } from "../lib/backup";
 import { isTauri } from "../lib/desktop";
 import { useSettings } from "../lib/settings";
@@ -8,6 +9,7 @@ import { formatBytes, getStorageStats, type StorageStats } from "../lib/storageS
 import { ComtusEmblem } from "../components/brand/ComtusLogo";
 import { btnGhost, Modal, timeAgo } from "./ui";
 import { ICON } from "../ui/iconScale";
+import CloudSyncPanel from "./CloudSyncPanel";
 
 function formatBackupAt(ts: number): string {
   if (!ts) return "No backup on this device yet";
@@ -23,7 +25,7 @@ export default function DataTrustPanel({ open }: { open: boolean }) {
   const [err, setErr] = useState(false);
   const [deletingNb, setDeletingNb] = useState<StorageStats["notebooks"][number] | null>(null);
   const [kept, setKept] = useState<boolean | null>(null);
-  const [needsBackup, setNeedsBackup] = useState(false);
+  const needsBackup = useBackupReminder();
 
   const refresh = () => {
     void getStorageStats().then(setStats);
@@ -32,14 +34,6 @@ export default function DataTrustPanel({ open }: { open: boolean }) {
   useEffect(() => {
     void navigator.storage?.persisted?.().then(setKept).catch(() => setKept(null));
   }, []);
-
-  useEffect(() => {
-    if (lastBackupAt > 0) {
-      setNeedsBackup(false);
-      return;
-    }
-    void db.sources.count().then((n) => setNeedsBackup(n > 0)).catch(() => setNeedsBackup(false));
-  }, [lastBackupAt]);
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +46,7 @@ export default function DataTrustPanel({ open }: { open: boolean }) {
     setMsg("");
     try {
       const saved = await exportBackup();
-      if (saved) setMsg(isTauri() ? "Backup saved." : "Backup saved to your downloads.");
+      if (saved) setMsg(isTauri() ? "Backup saved." : "Backup download started. Check your downloads for the file.");
     } catch {
       setErr(true);
       setMsg("Export failed. Please retry.");
@@ -114,9 +108,8 @@ export default function DataTrustPanel({ open }: { open: boolean }) {
         Your data
       </div>
       <p className="mt-1.5 text-label leading-relaxed text-muted">
-        Notebooks, sources, and history are stored on this device. Relevant source
-        text is sent only when you ask the model you selected; backups leave the
-        app only when you export them.
+        Notebooks, sources, and history live on this device. You choose when to
+        send material to an AI model, export a backup, share practice or sync.
       </p>
       {quota && (
         <p className="mt-2 text-label font-medium text-muted">
@@ -152,6 +145,8 @@ export default function DataTrustPanel({ open }: { open: boolean }) {
           ))}
         </ul>
       )}
+
+      {stats && <CloudSyncPanel notebooks={stats.notebooks} refresh={refresh} />}
 
       {/* Delete Confirmation Modal */}
       <Modal

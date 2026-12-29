@@ -109,7 +109,7 @@ export function PrivacyPage() {
           2. Local-First Architecture
         </h2>
         <p>
-          Comtus is built with a local-first philosophy. Your uploaded PDF textbooks, lecture slides, flashcards, generated mock exams, and conversation transcripts are stored directly inside your web browser's IndexedDB on your local device. We do not operate a central database of your study materials, and we do not require an account.
+          Comtus stores notebooks, sources, study tools and conversations in IndexedDB on this device. No Comtus account is required. Optional transfer, sync and practice links place encrypted copies on our relay.
         </p>
 
         <h2 className="pt-4">
@@ -123,7 +123,7 @@ export function PrivacyPage() {
             <strong>Hosted-pass telemetry:</strong> if you purchase a Smarter Models pass, we store only the minimum needed to operate it: a pass identifier, the usage it has spent, any expiry, your PayPal order id, and a keyed hash of your PayPal payer ID so the first top-up discount applies only once. Each reply's length is counted against the pass. A refund or dispute disables that pass. We do not store your name, address, or card details — those live with PayPal.
           </li>
           <li>
-            <strong>Analytics:</strong> aggregate, non-identifying product analytics are collected via Vercel Analytics (page views and visits).
+            <strong>Analytics:</strong> Vercel Analytics measures visits and actions such as creating a notebook, adding a source, saving an answer, finishing practice, voting on billing preferences and activating a pass. These events exclude document text, questions, answers, scores and notebook identifiers.
           </li>
         </ul>
 
@@ -139,6 +139,8 @@ export function PrivacyPage() {
           <li><strong>Your model provider, for photos and scans</strong> — only when you agree to have a photo or scanned page read, that image is sent to the model you connected (Anthropic or your BYOK provider above) to transcribe it. Comtus keeps the transcription as the source's text, not the image.</li>
           <li><strong>Upstash, for sending between devices</strong> — when you send a notebook to another device, it is encrypted on your device first and the sealed copy waits on our relay (stored with Upstash) for at most an hour, then is deleted when the other device picks it up. The key is part of the transfer code, which never reaches our server, so neither we nor Upstash can read it.</li>
           <li><strong>r.jina.ai</strong> — when you import a URL, the page is fetched through Jina's reader service to extract readable text.</li>
+          <li><strong>Optional sync and shared practice</strong> — the relay stores encrypted copies of synced notebooks for 30 days after a refresh and shared practice for up to seven days. Anyone with a sharing link can read its contents. Keep sync codes private. Shared challenges can include scores you choose to submit.</li>
+          <li><strong>Study trial</strong> — when offered, trial questions and selected passages go through Comtus to Anthropic. We use a browser identifier, network limits and referral codes to count trial use and award invitations.</li>
           <li><strong>Wikipedia / DuckDuckGo</strong> — public search results used when you enable web-grounded answers (relayed through our server).</li>
         </ul>
 
@@ -160,7 +162,7 @@ export function PrivacyPage() {
           7. Retention
         </h2>
         <p>
-          Local study data persists until you delete notebooks yourself or run the full purge described below. Server-side usage counters are retained to enforce pass budgets; older passes may expire. PayPal retains transaction records per its own policies and applicable law.
+          Clearing browser storage can remove local work. Removing a local item leaves copies on other devices and the relay, so it can return during sync. To stop syncing, turn off automatic sync on your devices and remove the encrypted cloud copy in Settings under Your data. Practice links expire after seven days. We keep pass usage counters to enforce allowances and pseudonymous trial records to enforce trial and referral limits. PayPal retains its own transaction records.
         </p>
 
         <h2 className="pt-4">

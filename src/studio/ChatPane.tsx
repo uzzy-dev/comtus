@@ -28,6 +28,8 @@ import Composer from "./Composer";
 import CompadChat from "./CompadChat";
 import { useCompadChat } from "./CompadChatContext";
 import { ICON } from "../ui/iconScale";
+import { lastTrialStatus, rememberTrial, trialEnabled, type TrialStatus } from "../lib/trial";
+import StudyTrial from "./StudyTrial";
 
 const lastSessionKey = (notebookId: string) => `comtus:lastChat:${notebookId}`;
 type ChatRequest = { controller: AbortController; notebookId: string; token: number };
@@ -68,6 +70,7 @@ export default function ChatPane({
   const { target: compadTarget } = useCompadChat();
   const cs = useCallSettings();
   const hasKey = useSettings((s) => s.hasKey);
+  const [trialStatus, setTrialStatus] = useState<TrialStatus | undefined>(lastTrialStatus);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
@@ -369,11 +372,11 @@ export default function ChatPane({
   const toggleThinking = useCallback(() => setThinkingOpen((v) => !v), []);
 
   const send = useCallback(
-    async (raw?: string, retryLast = false) => {
+    async (raw?: string, retryLast = false, trial = false) => {
       const question = (raw ?? input).trim();
       if (!question || !notebook || requestRef.current) return;
       if (!sessionReady) { setError("Your conversation is still opening. Try again in a moment."); return; }
-      if (!hasKey()) {
+      if (!hasKey() && !trial) {
         const text = "Choose a model or add your API key in AI Models to chat.";
         setError(text);
         setModelError(text);
@@ -427,16 +430,17 @@ export default function ChatPane({
 
         const focusedSources = loadFocus(notebook.id);
         setPreparing(false);
-        setStreaming({ text: "", thinking: "", phase: webSearchEnabled ? "searching" : "reading" });
+        setStreaming({ text: "", thinking: "", phase: webSearchEnabled && !trial ? "searching" : "reading" });
         const reply = await streamChat({
           ...cs,
+          trial,
           notebookId: notebook.id,
           notebookName: notebook.name,
-          history: history.slice(0, -1),
+          history: trial ? [] : history.slice(0, -1),
           question,
           sourceIds: focusedSources !== null ? focusedSources : undefined,
-          reasoning: reasoningEnabled,
-          webSearch: webSearchEnabled,
+          reasoning: reasoningEnabled && !trial,
+          webSearch: webSearchEnabled && !trial,
           signal: request.controller.signal,
           onSearchStart: () => {
             if (requestIsCurrent(request)) setStreaming((value) => value ? { ...value, phase: "searching" } : value);
@@ -456,6 +460,10 @@ export default function ChatPane({
           },
         });
         if (!requestIsCurrent(request)) return;
+        if (reply.trial) {
+          setTrialStatus(reply.trial);
+          rememberTrial(reply.trial);
+        }
         finalizeRef.current = { reply, sessionId, notebookId: notebook.id, request };
         streamEndRef.current = "commit";
         setFinalizeTick((tick) => tick + 1);
@@ -547,6 +555,14 @@ export default function ChatPane({
       />
 
       {preparing && <p role="status" className="px-5 py-2 text-small text-muted">Preparing your question…</p>}
+      {trialEnabled() && !hasKey() && sourceCount > 0 && (
+        <StudyTrial
+          status={trialStatus}
+          busy={!sessionReady || preparing || !!streaming}
+          draft={input}
+          onAsk={(prompt) => void send(prompt, true, true)}
+        />
+      )}
       <Composer
         notebook={notebook}
         sourcesVersion={sourcesVersion}

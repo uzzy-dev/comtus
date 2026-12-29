@@ -83,7 +83,6 @@ export function cardFromQuestion(generationId: string, q: QuizQuestion): Flashca
   let front = q.stem.trim();
   if (q.format === "mcq") front += `\n\n${q.options.map((o, i) => `${letter(i)}. ${o}`).join("\n\n")}`;
   if (q.format === "truefalse") front += "\n\nTrue or false?";
-  if (q.graph) front += "\n\n_This question has a graph — see the original quiz._";
 
   const key =
     q.format === "mcq"
@@ -93,7 +92,7 @@ export function cardFromQuestion(generationId: string, q: QuizQuestion): Flashca
         : q.answer;
   const back = [`**Answer:** ${key}`, q.rationale.trim()].filter(Boolean).join("\n\n");
 
-  return { id: `m-${generationId}-${q.id}`, front, back, topic: q.topic };
+  return { id: `m-${generationId}-${q.id}`, front, back, topic: q.topic, generationId, questionId: q.id, graph: q.graph, sourceHint: q.sourceHint };
 }
 
 /** One "Missed questions" deck per notebook, grown over time. */

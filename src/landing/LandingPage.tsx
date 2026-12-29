@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowDown, BookOpen, CaretDown, Check, FilePdf, FileText, HardDrives, Lamp, LinkSimple, NotePencil, PlugsConnected } from "@phosphor-icons/react";
 import { Button, Segmented } from "../ui";
 import { startOpenRouterOAuth } from "../lib/openrouterAuth";
+import { trialEnabled } from "../lib/trial";
 import { useMotionMode } from "../studio/fx";
 import Nav from "./Nav";
 import Footer from "./Footer";
@@ -240,7 +241,7 @@ export default function LandingPage() {
                   <Link to="/studio" className="btn btn-primary btn-md landing-open-desk">Open the desk</Link>
                   <a className="landing-text-link" href="#try-the-desk">Try the notebook<ArrowDown size={ICON.lg} aria-hidden="true" /></a>
                 </div>
-                <p className="landing-hero-note">Start with your material. Connect an AI model when you’re ready.</p>
+                <p className="landing-hero-note">{trialEnabled() ? "Add your notes for up to three free trial questions. No provider setup. Network limits apply." : "Start with your material. Connect an AI model when you’re ready."}</p>
               </div>
             </div>
           </div>
@@ -285,7 +286,7 @@ export default function LandingPage() {
         <section id="model-access" className="landing-section landing-container landing-access" aria-labelledby="landing-access-title">
           <div className="landing-section-heading" data-landing-reveal>
             <h2 id="landing-access-title">A notebook here.<br /><em>AI on your terms.</em></h2>
-            <p>Explore the desk, then connect a model when you are ready to ask questions or generate study material.</p>
+            <p>{trialEnabled() ? "After the trial, connect a model to keep asking questions and generating study material." : "Explore the desk, then connect a model when you are ready to ask questions or generate study material."}</p>
             <Button variant="secondary" loading={connecting} onClick={() => void connectOpenRouter()}>Connect OpenRouter</Button>
             {connectionError && <p className="landing-connection-error" role="alert">{connectionError}</p>}
           </div>
@@ -301,10 +302,10 @@ export default function LandingPage() {
           <div className="landing-section-heading" data-landing-reveal><h2 id="landing-faq-title">Good questions.<br /><em>Clear answers.</em></h2><p>Need a hand getting started? <Link to="/study-companion" className="landing-text-link">Read the study guide</Link> or <button type="button" className="landing-text-button" onClick={() => setOnboardingOpen(true)}>set up your desk</button>.</p></div>
           <div className="landing-faq-list">
             <details data-landing-reveal><summary>What can I bring into a notebook?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>You can import PDFs, Word documents, plain text and Markdown, paste your notes, or add a web link. Keep related materials together so your questions and practice stay connected to the same subject.</p></details>
-            <details data-landing-reveal><summary>Do I need an AI account to get started?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>You can open the desk and organise a notebook before connecting a model. For answers and generated study material, connect an AI provider in AI Models. OpenRouter connection, your own provider key, and optional hosted access are available.</p></details>
+            <details data-landing-reveal><summary>Do I need an AI account to get started?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>You can open the desk and organise a notebook before connecting a model. {trialEnabled() && "With a source added, you can try a summary and practice questions in chat. "}For ongoing AI access, choose OpenRouter, your own provider key or a hosted pass in AI Models.</p></details>
             <details data-landing-reveal><summary>How do I check an answer?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Follow an answer’s citations to the supporting text in your sources. AI can still make mistakes, so check important claims against the original material. Your source is always part of the study process.</p></details>
             <details data-landing-reveal><summary>Can I use it for exam preparation?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>The desk includes quizzes, mock exams, flashcards, and study guides. Build practice from your own review materials and use the answer explanations to revisit difficult topics.</p></details>
-            <details data-landing-reveal><summary>Will my notebooks appear on another device?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Notebooks are stored on the device and browser where you create them. Export a backup to keep a separate copy. Clearing browser storage can remove your local study data.</p></details>
+            <details data-landing-reveal><summary>Will my notebooks appear on another device?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Notebooks stay on this device by default. In Settings, open Your data to pair a notebook with another device using a private sync code. Export a backup to keep a separate copy. Clearing browser storage can remove your local study data.</p></details>
             <details data-landing-reveal><summary>Is there an app to install?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Yes. Comtus Desktop for Windows and macOS is a download in the desktop section above. A setup guide inside the app connects Ollama so the model runs on your own machine, and hosted Claude access stays an optional top-up.</p></details>
           </div>
         </section>

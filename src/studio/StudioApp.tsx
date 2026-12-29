@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Shelf from "./Shelf";
+import AutoSync from "./AutoSync";
 import Workspace from "./Workspace";
 import DeskApp from "../desk/DeskApp";
 import { isDeskShell, isStandalone, isTauri } from "../lib/desktop";
@@ -12,6 +13,10 @@ import "./desk-motion.css";
 import "./lamplight.css";
 
 export default function StudioApp() {
+  return <><AutoSync /><StudySurface /></>;
+}
+
+function StudySurface() {
   const { pathname } = useLocation();
   const notebookId = studioNotebookIdFromPath(pathname);
   const navigate = useNavigate();

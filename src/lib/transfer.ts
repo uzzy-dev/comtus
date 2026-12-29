@@ -96,7 +96,7 @@ export async function seal(plain: string, code: string): Promise<string> {
   return toBase64Url(out);
 }
 
-export async function unseal(text: string, code: string): Promise<string> {
+export async function unseal(text: string, code: string, maxBytes?: number): Promise<string> {
   const bytes = fromBase64Url(text);
   let packed: ArrayBuffer;
   try {
@@ -104,7 +104,23 @@ export async function unseal(text: string, code: string): Promise<string> {
   } catch {
     throw new TransferError("That code doesn't match this transfer. Check it and try again.");
   }
-  return new TextDecoder().decode(await pipe(new Uint8Array(packed), new DecompressionStream("gzip")));
+  if (maxBytes === undefined) {
+    return new TextDecoder().decode(await pipe(new Uint8Array(packed), new DecompressionStream("gzip")));
+  }
+  const reader = new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let plain = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) return plain + decoder.decode();
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      throw new TransferError("The expanded file is too large.");
+    }
+    plain += decoder.decode(value, { stream: true });
+  }
 }
 
 export function splitParts(text: string, size = PART_CHARS): string[] {

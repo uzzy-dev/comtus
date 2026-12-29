@@ -516,3 +516,23 @@ describe("hosted Anthropic proxy", () => {
     expect(base.mock.calls.some(([url]) => String(url).endsWith(`/decrby/credit:srvkey/${reserved}`))).toBe(true);
   });
 });
+
+describe("pass balance", () => {
+  it.each([
+    ["250", false, 200],
+    [null, false, 200],
+    ["bad", false, 503],
+    ["250", true, 401],
+  ] as const)("handles usage %s and revoked=%s without a model call", async (counter, denied, status) => {
+    withProxyEnv();
+    const base = creditFetch({ denied });
+    vi.stubGlobal("fetch", (url: string) => url.endsWith("/get/credit:balance")
+      ? Promise.resolve(Response.json({ result: counter })) : base(url));
+    const res = await handler(new Request("https://example.org/api/anthropic?p=balance", {
+      method: "POST", headers: { "x-api-key": signPass({ j: "balance", v: 3, c: 1000, e: undefined }) },
+    }));
+    expect(res.status).toBe(status);
+    if (status === 200) expect(await res.json()).toEqual({ remaining: counter ? 750 : 1000, total: 1000, kind: "credits" });
+    expect(base.mock.calls.every(([url]) => !String(url).includes("anthropic.com") && !String(url).includes("/incrby/"))).toBe(true);
+  });
+});

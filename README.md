@@ -28,7 +28,7 @@ Then it quizzes you, turns your mistakes into flashcards, and plans every review
 
 1. **Drop it all in.** PDFs, Word docs, web pages, typed notes and photos of handwritten pages go into one notebook per subject.
 2. **Ask anything.** Answers come from your sources. Each one carries a small numbered citation that opens the exact passage it relied on, and you can watch the reasoning as it happens.
-3. **Quiz yourself.** Flashcards, quizzes, timed mock exams and essay feedback, all made from your material. Every question you miss becomes a flashcard.
+3. **Quiz yourself.** Practice with flashcards, quizzes and timed mock exams. Turn missed questions into flashcards or try another round on your weakest topics.
 4. **Be ready by exam day.** Set the date and Comtus gives you a short plan for each day, so every review lands before the exam.
 
 ## What's in a notebook
@@ -37,7 +37,7 @@ Then it quizzes you, turns your mistakes into flashcards, and plans every review
 |---|---|
 | 📄 **A reader for your sources** | Highlight passages, write margin notes, ask about a paragraph, or turn a sentence into a fill-in-the-blank card. |
 | 💬 **Chat that shows its work** | Answers cite your pages, so checking one takes a single click. |
-| 📝 **Practice that remembers** | Quiz and exam results are kept. *Where you stand* shows your weak topics, and misses become cards. |
+| 📝 **Practice that remembers** | Review recent results by topic, revisit missed questions and explain a concept in your own words with Teach Back. |
 | 🃏 **Flashcards that space themselves** | Spaced repetition and cloze cards, with Anki and CSV import and export. |
 | ✍️ **Essay feedback** | Get your essay graded against a rubric, with the reasoning behind each mark. |
 | 📅 **An exam plan** | A short list for each day, timed so your reviews finish before the test. |
@@ -45,6 +45,8 @@ Then it quizzes you, turns your mistakes into flashcards, and plans every review
 | 📲 **Send to another device** | No account needed. The notebook is encrypted before it leaves, held for up to an hour, and merged on the other side. |
 
 ## Your notes stay yours
+
+Optional encrypted sync keeps a notebook on the relay for 30 days after its last upload. Keep a separate backup. Local deletions can reappear during a merge. A shared practice link gives anyone who has it access to the selected questions and answers or cards for seven days. Sharing a score is optional.
 
 Notebooks, sources and history live on your device, in your browser or in the desktop app. Nothing is uploaded to a Comtus account, because there isn't one. When you ask a question, only that question and the relevant passages go to the AI provider you picked. Scanned pages and photos are read by a model only when you say yes.
 
@@ -96,6 +98,8 @@ PDF, Word (`.docx`), plain text and Markdown, images and photos, and web pages b
 ---
 
 ## For developers
+
+See the [study feature rollout guide](docs/study-rollout.md) for configuration, limits and release checks.
 
 Vite + React 19 + TypeScript + Tailwind v4, one codebase for web and desktop. See [`BRAND.md`](BRAND.md) for the design system.
 
