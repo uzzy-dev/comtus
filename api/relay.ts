@@ -144,7 +144,10 @@ async function cloudSlot(req: Request, params: URLSearchParams, origin: string |
   const kind = params.get("slot");
   const token = req.headers.get("x-comtus-slot") ?? "";
   const fail = (status: number, error: string) => reply(status, { error }, origin);
-  if (origin && !ALLOWED_ORIGINS.has(origin)) return fail(403, "Origin not permitted.");
+  // Preview deployments can call their own relay without granting CORS to other deployments.
+  if (origin && origin !== new URL(req.url).origin && !ALLOWED_ORIGINS.has(origin)) {
+    return fail(403, "Origin not permitted.");
+  }
   if ((kind !== "practice" && kind !== "sync") || !SLOT.test(token)) return fail(400, "Invalid pairing or study code.");
   const scores = params.has("scores");
   if (scores && kind !== "practice") return fail(400, "Scores require a practice link.");

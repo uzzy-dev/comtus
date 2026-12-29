@@ -113,6 +113,18 @@ it("projects quiz content and rejects malformed choices, graphs, oversized expan
   await expect(unseal(await seal("a".repeat(50000), "x"), "x", 100)).rejects.toThrow(/too large/);
 });
 
+it.each(["sync", "practice"])("accepts same-origin %s writes on a preview and rejects sibling deployments", async (slot) => {
+  const preview = "https://comtus-preview.vercel.app";
+  const post = (from: string) => relay(new Request(preview + "/api/relay?slot=" + slot, {
+    method: "POST", body: "a".repeat(40), headers: { origin: from, "x-comtus-slot": "A".repeat(24) },
+  }));
+  expect((await post("https://other-preview.vercel.app")).status).toBe(403);
+  expect((await post("null")).status).toBe(403);
+  const created = await post(preview);
+  expect(created.status).toBe(201);
+  expect(created.headers.get("access-control-allow-origin")).toBeNull();
+});
+
 it("checks origin, slot capabilities, size and immutable practice links", async () => {
   const call = async (method: string, body = "", host = origin, token = "A".repeat(24)) =>
     relay(new Request(origin + "/api/relay?slot=practice", {
