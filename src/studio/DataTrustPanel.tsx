@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Trash } from "@phosphor-icons/react";
 import { deleteNotebook } from "../lib/db";
+import { NOTEBOOK_SYNCED } from "../lib/activity";
 import { useBackupReminder } from "../lib/backupStatus";
 import { exportBackup, importBackup, importBackupNative } from "../lib/backup";
 import { isTauri } from "../lib/desktop";
@@ -38,6 +39,8 @@ export default function DataTrustPanel({ open }: { open: boolean }) {
   useEffect(() => {
     if (!open) return;
     refresh();
+    window.addEventListener(NOTEBOOK_SYNCED, refresh);
+    return () => window.removeEventListener(NOTEBOOK_SYNCED, refresh);
   }, [open]);
 
   const handleExport = async () => {
@@ -146,7 +149,7 @@ export default function DataTrustPanel({ open }: { open: boolean }) {
         </ul>
       )}
 
-      {stats && <CloudSyncPanel notebooks={stats.notebooks} refresh={refresh} />}
+      {stats && <CloudSyncPanel notebooks={stats.notebooks} />}
 
       {/* Delete Confirmation Modal */}
       <Modal

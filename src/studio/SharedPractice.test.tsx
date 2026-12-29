@@ -4,9 +4,18 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import SharedPractice from "./SharedPractice";
 import SharePractice from "./SharePractice";
 import CloudSyncPanel from "./CloudSyncPanel";
+import DataTrustPanel from "./DataTrustPanel";
+import { NOTEBOOK_SYNCED } from "../lib/activity";
+import { getStorageStats } from "../lib/storageStats";
 import { createSync, readPairing, rememberPairing, syncNotebook } from "../lib/cloudSync";
 import { groupScores, submitScore } from "../lib/cloudSlot";
 import { publishPractice } from "../lib/sharedPractice";
+
+vi.mock("../lib/storageStats", async (get) => ({
+  ...await get<typeof import("../lib/storageStats")>(),
+  getStorageStats: vi.fn(),
+}));
+vi.mock("../lib/backupStatus", () => ({ useBackupReminder: () => false }));
 
 vi.mock("../lib/cloudSync", async (get) => ({
   ...await get<typeof import("../lib/cloudSync")>(),
@@ -38,6 +47,21 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("refreshes an open data panel when a background sync renames the notebook", async () => {
+  const stats = (name: string) => ({
+    notebooks: [{ id: "n", name, updatedAt: 1, sources: 1, messages: 0, generations: 0, chunks: 1, bytes: 200 }],
+    totalBytes: 200, usageBytes: null, quotaBytes: null,
+  });
+  vi.mocked(getStorageStats).mockResolvedValueOnce(stats("Before")).mockResolvedValue(stats("After"));
+  const panel = render(<DataTrustPanel open />);
+  await screen.findByLabelText("Delete Before");
+  window.dispatchEvent(new CustomEvent(NOTEBOOK_SYNCED, { detail: "n" }));
+  await screen.findByLabelText("Delete After");
+  panel.rerender(<DataTrustPanel open={false} />);
+  window.dispatchEvent(new CustomEvent(NOTEBOOK_SYNCED, { detail: "n" }));
+  expect(getStorageStats).toHaveBeenCalledTimes(2);
+});
+
 it("offers downloads before any upload when the preview lacks storage and retries on request", async () => {
   vi.mocked(fetch).mockResolvedValueOnce(Response.json({ configured: false }));
   render(<SharePractice generation={{ id: "g", notebookId: "n", title: "Quiz", kind: "quiz", createdAt: 1, payload: {} }} />);
@@ -53,7 +77,7 @@ it("offers downloads before any upload when the preview lacks storage and retrie
 
 it("does not ask for a private code when sync is unavailable", async () => {
   vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
-  render(<CloudSyncPanel notebooks={[]} refresh={() => {}} />);
+  render(<CloudSyncPanel notebooks={[]} />);
   expect(fetch).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Encrypted cloud sync"));
   await screen.findByText(/choose Export notebook/);
@@ -88,7 +112,7 @@ it("asks before publishing the practice snapshot", async () => {
 });
 
 it("keeps automatic sync off until explicitly enabled and allows forgetting the code", async () => {
-  render(<CloudSyncPanel notebooks={[{ id: "n", name: "Physics" }]} refresh={() => {}} />);
+  render(<CloudSyncPanel notebooks={[{ id: "n", name: "Physics" }]} />);
   fireEvent.click(screen.getByText("Encrypted cloud sync"));
   fireEvent.change(await screen.findByLabelText("Notebook to sync"), { target: { value: "n" } });
   fireEvent.click(screen.getByText("Create encrypted copy"));

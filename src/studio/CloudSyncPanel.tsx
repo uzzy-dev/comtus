@@ -7,10 +7,9 @@ import RelayAvailability from "./RelayAvailability";
 
 interface Props {
   notebooks: { id: string; name: string }[];
-  refresh: () => void;
 }
 
-export default function CloudSyncPanel({ notebooks, refresh }: Props) {
+export default function CloudSyncPanel({ notebooks }: Props) {
   const [saved, setSaved] = useState(readPairing);
   const [pair, setPair] = useState(saved);
   const [id, setId] = useState("");
@@ -51,7 +50,6 @@ export default function CloudSyncPanel({ notebooks, refresh }: Props) {
     setConfirmRemove(false);
     try {
       setMessage(await work());
-      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sync failed. Try again.");
     } finally {
