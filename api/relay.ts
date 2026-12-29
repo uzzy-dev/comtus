@@ -67,11 +67,21 @@ function reply(status: number, body: unknown, origin: string | null, type = "app
   });
 }
 
+// Preview must never fall back to the shared production store, even with a partial connection.
+function relayStore() {
+  const preview = process.env.VERCEL_ENV === "preview";
+  const url = (preview ? process.env.STUDY_PREVIEW_KV_REST_API_URL : process.env.UPSTASH_REDIS_REST_URL)?.trim();
+  const token = (preview ? process.env.STUDY_PREVIEW_KV_REST_API_TOKEN : process.env.UPSTASH_REDIS_REST_TOKEN)?.trim();
+  return url && token ? { url, token } : null;
+}
+
 async function redis(command: (string | number)[]): Promise<unknown> {
-  const res = await fetch(process.env.UPSTASH_REDIS_REST_URL!, {
+  const store = relayStore();
+  if (!store) throw new Error("Missing relay configuration");
+  const res = await fetch(store.url, {
     method: "POST",
     headers: {
-      authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+      authorization: `Bearer ${store.token}`,
       "content-type": "application/json",
     },
     body: JSON.stringify(command),
@@ -201,7 +211,7 @@ export default async function handler(req: Request): Promise<Response> {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return reply(204, null, origin);
   const params = new URL(req.url).searchParams;
-  const configured = !!(process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim());
+  const configured = !!relayStore();
   if (req.method === "GET" && params.has("availability")) {
     return reply(200, { configured }, origin);
   }

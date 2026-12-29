@@ -12,7 +12,9 @@ Check a notebook with an exam date, recent quiz attempts and due cards across tw
 
 ## Sync and group practice
 
-Use the existing relay with `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` configured server-side. Test with disposable notebooks on two devices. Keep pairing codes and full practice links private. Anyone with a sync code can read, update or remove the remote copy.
+For Vercel Preview, connect a dedicated Upstash for Redis database to Preview only, with sensitive variables and connection name `STUDY_PREVIEW`. With `VERCEL_ENV=preview`, the relay requires both `STUDY_PREVIEW_KV_REST_API_URL` and `STUDY_PREVIEW_KV_REST_API_TOKEN`. Redeploy after connecting. Production and local runs use `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` server-side. The availability check only confirms configuration.
+
+Test with disposable notebooks on two devices. Keep pairing codes and full practice links private. Anyone with a sync code can read, update or remove the remote copy.
 
 - Export a backup before pairing in **Settings → Your data**. Test manual sync, concurrent changes, a stale revision and disconnection. Automatic sync supports one notebook per device and checks every five minutes while visible. Remote copies expire 30 days after upload. Local deletions can return from another copy.
 - Share a quiz, exam or deck and open the link in another browser. The snapshot expires after seven days. Check that the recipient can practice without sending a score. The group average uses up to 100 recent voluntary submissions and can include repeat attempts.

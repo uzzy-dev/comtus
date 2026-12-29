@@ -53,6 +53,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -68,6 +69,26 @@ const call = (
   handler(new Request(`https://comtus-ai.vercel.app/api/relay?${query}`, { method, body, headers: { origin, ...headers } }));
 
 describe("relay", () => {
+  it("keeps preview storage separate even when production credentials are present", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("STUDY_PREVIEW_KV_REST_API_URL", "https://preview.example");
+    vi.stubEnv("STUDY_PREVIEW_KV_REST_API_TOKEN", "");
+    expect(await (await call("GET", "availability")).json()).toEqual({ configured: false });
+    expect((await call("GET", "id=7K3FQX9P")).status).toBe(503);
+    expect(redis.fetchMock).not.toHaveBeenCalled();
+    vi.stubEnv("STUDY_PREVIEW_KV_REST_API_TOKEN", "preview-test");
+    expect(await (await call("GET", "availability")).json()).toEqual({ configured: true });
+    await call("GET", "id=7K3FQX9P");
+    expect(redis.fetchMock).toHaveBeenCalledWith("https://preview.example", expect.objectContaining({
+      headers: expect.objectContaining({ authorization: "Bearer preview-test" }),
+    }));
+    vi.stubEnv("VERCEL_ENV", "production");
+    await call("GET", "id=7K3FQX9P");
+    expect(redis.fetchMock).toHaveBeenLastCalledWith(UPSTASH, expect.objectContaining({
+      headers: expect.objectContaining({ authorization: "Bearer token" }),
+    }));
+  });
+
   it("carries sealed parts from one device to another, then forgets them", async () => {
     const created = await call("POST", "id=7K3FQX9P&parts=2&size=10");
     expect(created.status).toBe(201);
