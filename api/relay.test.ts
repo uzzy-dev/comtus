@@ -153,6 +153,14 @@ describe("relay", () => {
     expect(redis.store.has("relay:7K3FQX9P:0")).toBe(false);
   });
 
+  it("reports configuration without reading Redis or requiring a code", async () => {
+    expect(await (await call("GET", "availability")).json()).toEqual({ configured: true });
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    expect(await (await call("GET", "availability")).json()).toEqual({ configured: false });
+    expect(await (await call("POST", "slot=practice")).json()).toEqual({ error: "Practice sharing isn't set up on this server." });
+    expect(redis.fetchMock).not.toHaveBeenCalled();
+  });
+
   it("says plainly when it isn't configured or can't reach Redis", async () => {
     delete process.env.UPSTASH_REDIS_REST_URL;
     expect((await call("GET", "id=7K3FQX9P")).status).toBe(503);

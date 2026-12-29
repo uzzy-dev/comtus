@@ -200,11 +200,16 @@ async function cloudSlot(req: Request, params: URLSearchParams, origin: string |
 export default async function handler(req: Request): Promise<Response> {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return reply(204, null, origin);
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    return reply(503, { error: "Sending between devices isn't set up on this server." }, origin);
-  }
-
   const params = new URL(req.url).searchParams;
+  const configured = !!(process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim());
+  if (req.method === "GET" && params.has("availability")) {
+    return reply(200, { configured }, origin);
+  }
+  if (!configured) {
+    const feature = params.get("slot") === "practice" ? "Practice sharing" :
+      params.get("slot") === "sync" ? "Cloud sync" : "Sending between devices";
+    return reply(503, { error: feature + " isn't set up on this server." }, origin);
+  }
   if (params.has("slot")) {
     try {
       return await cloudSlot(req, params, origin);

@@ -3,6 +3,7 @@ import { removeCloudCopy } from "../lib/cloudSlot";
 import { createSync, lastSyncStatus, readPairing, rememberPairing, SYNC_STATUS, syncNotebook } from "../lib/cloudSync";
 import { formatCode } from "../lib/transfer";
 import { Button, Input } from "../ui";
+import RelayAvailability from "./RelayAvailability";
 
 interface Props {
   notebooks: { id: string; name: string }[];
@@ -18,6 +19,7 @@ export default function CloudSyncPanel({ notebooks, refresh }: Props) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState(lastSyncStatus);
   const [show, setShow] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const automatic = !!saved && saved.code === pair?.code;
   const name = notebooks.find((item) => item.id === pair?.notebookId)?.name;
@@ -58,7 +60,8 @@ export default function CloudSyncPanel({ notebooks, refresh }: Props) {
   }
 
   return (
-    <details className="mt-4 border-t border-hairline pt-3 text-small text-muted" open={automatic || undefined}>
+    <details className="mt-4 border-t border-hairline pt-3 text-small text-muted" open={automatic || undefined}
+      onToggle={(event) => setExpanded(event.currentTarget.open)}>
       <summary className="cursor-pointer font-medium text-ink">Encrypted cloud sync{automatic && " (on)"}</summary>
       <fieldset disabled={busy} className="mt-3 min-w-0 space-y-3">
         <p>Sync one notebook, including sources, chats and progress. The encrypted copy expires 30 days after its last upload. Newer edits win. Deletions stay local, so removed items can return.</p>
@@ -103,8 +106,8 @@ export default function CloudSyncPanel({ notebooks, refresh }: Props) {
               return "Cloud copy removed. Local copies are unchanged.";
             })}>Permanently remove cloud copy</Button>}
           </>
-        ) : (
-          <>
+        ) : expanded && (
+          <RelayAvailability fallback="To move one notebook, open it and choose Export notebook from Notebook actions.">
             {notebooks.length > 0 && <>
               <select aria-label="Notebook to sync" className="block w-full rounded-[var(--radius-field)] border border-hairline bg-surface p-2 text-ink"
                 value={id} onChange={(event) => setId(event.target.value)}>
@@ -126,7 +129,7 @@ export default function CloudSyncPanel({ notebooks, refresh }: Props) {
               setShow(false);
               return "Cloud copy merged into this device.";
             })}>Download and merge</Button>
-          </>
+          </RelayAvailability>
         )}
       </fieldset>
       {error && <p className="mt-2 text-rust" role="alert">{error}</p>}

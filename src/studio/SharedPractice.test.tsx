@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import SharedPractice from "./SharedPractice";
 import SharePractice from "./SharePractice";
 import CloudSyncPanel from "./CloudSyncPanel";
@@ -32,7 +32,33 @@ vi.mock("../lib/sharedPractice", () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ configured: true })));
   rememberPairing(null);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("offers downloads before any upload when the preview lacks storage and retries on request", async () => {
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ configured: false }));
+  render(<SharePractice generation={{ id: "g", notebookId: "n", title: "Quiz", kind: "quiz", createdAt: 1, payload: {} }} />);
+  expect(fetch).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByLabelText("Share practice"));
+  await screen.findByText(/choose Download/);
+  expect(screen.queryByText("Create study link")).toBeNull();
+  expect(publishPractice).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Try again"));
+  await screen.findByText("Create study link");
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it("does not ask for a private code when sync is unavailable", async () => {
+  vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
+  render(<CloudSyncPanel notebooks={[]} refresh={() => {}} />);
+  expect(fetch).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Encrypted cloud sync"));
+  await screen.findByText(/choose Export notebook/);
+  expect(screen.queryByLabelText("Private sync code")).toBeNull();
+  expect(createSync).not.toHaveBeenCalled();
 });
 
 it("takes a mixed set without automatic submission and shares the score only on request", async () => {
@@ -64,7 +90,7 @@ it("asks before publishing the practice snapshot", async () => {
 it("keeps automatic sync off until explicitly enabled and allows forgetting the code", async () => {
   render(<CloudSyncPanel notebooks={[{ id: "n", name: "Physics" }]} refresh={() => {}} />);
   fireEvent.click(screen.getByText("Encrypted cloud sync"));
-  fireEvent.change(screen.getByLabelText("Notebook to sync"), { target: { value: "n" } });
+  fireEvent.change(await screen.findByLabelText("Notebook to sync"), { target: { value: "n" } });
   fireEvent.click(screen.getByText("Create encrypted copy"));
   const checkbox = await screen.findByLabelText(/Store the code/);
   expect(screen.getByText(/removed items can return/)).toBeTruthy();
