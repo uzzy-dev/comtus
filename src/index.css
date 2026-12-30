@@ -15,18 +15,17 @@
    Literata line is a synthesized slant of the roman. The browser only
    fetches the subset an italic glyph actually needs. */
 @import "@fontsource-variable/literata/opsz-italic.css";
-/* Fraunces with every axis: opsz for display vs. small headings, SOFT for the
-   rounded book-binding corners, WONK for the drawn italic. The weight-only cut
-   would drop all three, and they are the reason this face was chosen. */
-@import "@fontsource-variable/fraunces/full.css";
-@import "@fontsource-variable/fraunces/full-italic.css";
-/* standard = wght + wdth; the width axis narrows labels and chrome. */
+/* standard = wght + wdth (and opsz for Bricolage). The width axis narrows
+   headlines; Instrument Sans needs its weights only. */
 @import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
 
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
 
-@theme {
+/* Inline, so a utility reads the token where it is used: bg-ground inside a
+   .theme-desk band is the desk's green, not the page's paper. */
+@theme inline {
   /* ── Comtus · Lamplight Study / Daylight Study ────────────
      Semantic tokens (ground, surface, ink…) follow html[data-theme].
      Literal night/study/shelf/parchment/faded stay dark for the landing. */
@@ -47,22 +46,24 @@
   --color-sage: var(--sage);
   --color-rust: var(--rust);
   --color-candle: var(--candle);
+}
 
+@theme {
   /* Landing-only literals — always Lamplight dark, whatever the theme is. */
-  --color-night: #14100c;
-  --color-parchment: #f2ede3;
-  --color-faded: #a59a8a;
+  --color-night: #0b1411;
+  --color-parchment: #eaf2ec;
+  --color-faded: #9bb0a5;
 
-  /* The Bookbinder pairing (decided 2026-11-16, replaces spec 5.1's faces):
-     Fraunces sets headings and display figures, Literata keeps long reading
-     (answers, sources, passages), Bricolage Grotesque runs the UI, JetBrains
-     Mono carries code and figures, Pixelify is accent chrome only.
+  /* Bricolage Grotesque sets headings and display figures, heavy and slightly
+     narrow, like the title of an exam paper. Instrument Sans runs the
+     interface, Literata keeps long reading (answers, sources, passages),
+     JetBrains Mono carries code, Pixelify is accent chrome only.
      They live here rather than tokens.css because @theme both emits them to
      :root AND generates the font-display / font-read / font-ui utilities;
      declaring them in both places would be drift. */
-  --font-display: "Fraunces Variable", "Literata Variable", Georgia, serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", system-ui, sans-serif;
   --font-read: "Literata Variable", Literata, Georgia, serif;
-  --font-ui: "Bricolage Grotesque Variable", system-ui, -apple-system, sans-serif;
+  --font-ui: "Instrument Sans Variable", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
   --font-pixel: "Pixelify Sans Variable", "Pixelify Sans", sans-serif;
 
@@ -93,36 +94,36 @@
   --transition-duration-glow: 480ms;
   --transition-duration-settle: 700ms;
 
-  --text-display: clamp(1.9rem, 3.2vw, 2.6rem);
-  --text-display--line-height: 1.08;
-  --text-display--letter-spacing: -0.01em;
-  --text-display--font-weight: 400;
+  --text-display: clamp(2rem, 3.4vw, 2.9rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 750;
 
-  --text-title: 1.25rem;
-  --text-title--line-height: 1.25;
-  --text-title--letter-spacing: -0.01em;
-  --text-title--font-weight: 440;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 700;
 
-  --text-heading: 1.05rem;
+  --text-heading: 1.0625rem;
   --text-heading--line-height: 1.35;
-  --text-heading--font-weight: 500;
+  --text-heading--font-weight: 650;
 
   /* The interface ladder (spec 5.2), smallest first:
-     label 11, small 13, body 14, lead 16, heading 16.8, title 20, then
+     label 13, small 14, body 15, lead 16, heading 17, title 22, then
      display. Every interface size is one of these; scale.test.ts keeps
      arbitrary pixel sizes out of the desk. */
   --text-lead: 1rem;
   --text-lead--line-height: 1.5;
 
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.6;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.55;
 
-  --text-small: 0.8125rem;
+  --text-small: 0.875rem;
   --text-small--line-height: 1.5;
 
-  --text-label: 0.6875rem;
+  --text-label: 0.8125rem;
   --text-label--line-height: 1.4;
-  --text-label--letter-spacing: 0.02em;
+  --text-label--letter-spacing: 0.005em;
 
   /* Landing scale — single source for the marketing surface (BRAND.md 4).
      Studio keeps the --text-display/title/heading ladder above. */
@@ -197,20 +198,9 @@ html[data-shell] body {
   :is(p, li, dd, figcaption, blockquote, summary) { text-wrap: pretty; }
 }
 
-/* Fraunces' axes, set once at the root so every --font-display rule and the
-   font-display utility inherit them. SOFT rounds the corners at every size;
-   WONK stays off in roman (leaning n/m/h read as typos in a heading) and comes
-   on for italic, where the drawn forms are the point. Literata, Bricolage and
-   the mono lack these axes and ignore them, so the rule is safe everywhere.
-   A rule that sets its own font-variation-settings replaces this list. */
-html {
-  font-variation-settings: "SOFT" 100, "WONK" 0;
-}
-:is(em, i) {
-  font-variation-settings: "SOFT" 100, "WONK" 1;
-}
 .font-display {
   font-optical-sizing: auto;
+  font-stretch: 92%;
 }
 
 /* Prevent iOS auto-zoom on input focus while keeping custom desktop sizing */
@@ -228,13 +218,14 @@ html {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--brass) 28%, transparent);
+  background: color-mix(in srgb, var(--brass-pale) 60%, transparent);
   color: var(--ink);
 }
 
 /* ── Signature helpers ─────────────────────────────────── */
+/* The primary fill. Solid: the name predates the repaint. */
 .grad-lamp {
-  background: linear-gradient(92deg, var(--brass-deep), var(--brass-pale));
+  background: var(--brass);
 }
 
 /* Solid, not a gradient clipped to text: gradient text is a generated-UI tell
@@ -303,8 +294,6 @@ html {
   }
 }
 
-/* Card & button hover wakes live in studio.css (.card-wake) — the old
-   off-token duplicates here are retired. */
 
 /* ── Torch mode — the cursor is a flame; showcases light under it ──
    Rendered only for fine pointers with motion allowed (TorchLayer).
@@ -337,10 +326,8 @@ html {
 
    The ring is brass, the same colour the primitive kit uses, so the app
    stops showing grey on some controls and brass on others. Brass clears
-   3:1 against every surface the ring can land on: 5.29:1 on Daylight
-   ground, 5.71:1 on surface, 4.70:1 on raised, 9.64:1 on Lamplight
-   ground. The old ink-at-24% ring scored 1.68:1, so it was not a ring
-   at all. The offset keeps the ring off the control's own fill, so a
+   3:1 against every surface the ring can land on (7:1 or better in both
+   themes; contrast.test.ts holds the text pairs to 4.5). The offset keeps the ring off the control's own fill, so a
    brass button shows its parent's surface in the gap. */
 button:focus-visible,
 a:focus-visible,
@@ -351,10 +338,6 @@ textarea:not(.composer-shell textarea):focus-visible,
 [contenteditable]:focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 2px;
-}
-
-html[data-theme="light"] .grad-lamp {
-  background: linear-gradient(92deg, var(--brass-deep), var(--brass));
 }
 
 /* Pencil underline for text links / nav */
@@ -393,7 +376,6 @@ html[data-theme="light"] .grad-lamp {
   .breathe,
   .send-halo,
   .bar-sheen,
-  .studio-motes span,
   .thinking-live,
   .typing-harmonic-dot,
   .stream-typing-beacon {
@@ -469,7 +451,6 @@ html[data-theme="light"] .grad-lamp {
 html[data-motion="minimal"] .breathe,
 html[data-motion="minimal"] .send-halo,
 html[data-motion="minimal"] .bar-sheen,
-html[data-motion="minimal"] .studio-motes span,
 html[data-motion="minimal"] .thinking-live,
 html[data-motion="minimal"] .typing-harmonic-dot,
 html[data-motion="minimal"] .stream-typing-beacon {
@@ -519,7 +500,6 @@ html[data-motion="none"] *::after {
 .desk-split,
 .lamp-mascot,
 .desk-row,
-.card-wake,
 .tilt-card {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;

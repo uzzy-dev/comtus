@@ -41,19 +41,19 @@ export default function HostedCheckout() {
       <div className="mx-auto max-w-xl">
         <Link
           to="/"
-          className="field-label inline-flex items-baseline gap-2.5 rounded-[var(--radius-control)] py-2 text-brass hover:text-ink"
+          className="inline-flex min-h-11 items-baseline gap-3 rounded-[var(--radius-control)] py-2"
         >
-          <span>Comtus</span>
-          <span className="font-normal text-muted">Secure checkout</span>
+          <span className="font-display text-title font-extrabold tracking-[-0.045em] text-ink">comtus<span className="text-brass" aria-hidden="true">.</span></span>
+          <span className="text-small text-muted">Secure checkout</span>
         </Link>
 
-        <section className="mt-8 rounded-[var(--radius-dialog)] border border-hairline bg-surface p-6 shadow-modal sm:p-8">
+        <section className="mt-8 rounded-[var(--radius-sheet)] border border-hairline bg-surface p-6 shadow-card sm:p-8">
           <div className="flex items-start gap-3">
             <span className="mt-1 rounded-[var(--radius-pill)] bg-sage/10 p-2 text-sage">
               <ShieldCheck size={ICON.xl} />
             </span>
             <div>
-              <h1 className="font-display text-[clamp(1.8rem,5vw,2.6rem)] font-[450] leading-tight">
+              <h1 className="font-display text-[clamp(1.8rem,5vw,2.6rem)] font-bold leading-tight">
                 Smarter Models access
               </h1>
               <p className="mt-2 text-body leading-relaxed text-muted">
@@ -107,7 +107,7 @@ export default function HostedCheckout() {
           {passToken && (
             <div className="mt-5 space-y-3 rounded-[var(--radius-control)] border border-sage/30 bg-sage/[0.08] p-4">
               <p className="text-small leading-relaxed text-sage">
-                Payment confirmed — your Access Pass is ready. Copy it into Comtus Desktop →
+                Payment confirmed. Your Access Pass is ready. Copy it into Comtus Desktop →
                 Settings → Models → Access Pass to activate hosted models.
               </p>
               <div className="flex items-stretch gap-2">
@@ -137,7 +137,7 @@ export default function HostedCheckout() {
 
           {!passToken && (
             <p className="mt-5 text-center text-label leading-relaxed text-faint">
-              After payment, your Access Pass appears right here — copy it into Comtus Desktop →
+              After payment, your Access Pass appears right here. Copy it into Comtus Desktop →
               Settings → Models.
             </p>
           )}

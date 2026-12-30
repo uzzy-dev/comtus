@@ -13,24 +13,18 @@
 }
 
 .chat-welcome-context {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.625rem;
   color: var(--muted);
-  font-size: var(--text-label);
-  letter-spacing: 0.06em;
+  font-size: var(--text-small);
 }
 
-.chat-welcome-rule { width: 2rem; height: 2px; background: var(--brass); }
-
 .chat-welcome h1 {
-  max-width: 15ch;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 2.7vw, 2.75rem);
-  font-weight: 450;
-  line-height: 1.17;
-  letter-spacing: -.018em;
+  font-size: clamp(2.375rem, 4.2vw, 3.5rem);
+  font-weight: 800;
+  font-stretch: 79%;
+  line-height: .98;
+  letter-spacing: -.012em;
   text-wrap: balance;
 }
 
@@ -43,29 +37,25 @@
   text-wrap: pretty;
 }
 
-.chat-starters { display: grid; max-width: 29rem; }
+.chat-starters { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .chat-starters button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--hairline);
+  min-height: 2.75rem;
+  padding: 0.625rem 1.125rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
   color: var(--ink);
   font-size: var(--text-body);
+  font-weight: 550;
   text-align: left;
-  transition: color var(--dur-fast);
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
 }
-.chat-starters button:first-child { border-top: 1px solid var(--hairline); }
-.chat-starters button:hover { color: var(--brass); }
+.chat-starters button:hover { border-color: var(--brass); background: var(--raised); }
 
 @media (max-width: 639px) {
   /* The composer's mobile inset plus its border and draft padding (studio.css), so both share a text edge. */
   .chat-reading-column { padding: 1.25rem calc(0.625rem + 0.875rem + 1px) 1.5rem; }
   .chat-welcome { margin: 0.75rem 0 1rem; }
-  .chat-welcome-context { margin-bottom: 1rem; }
-  .chat-welcome h1 { max-width: 17ch; }
   .chat-welcome-copy { margin-block: 1rem 1.25rem; }
 }
 

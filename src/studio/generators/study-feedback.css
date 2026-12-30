@@ -1,36 +1,23 @@
 /* Study feedback: how a checked answer and a finished quiz read.
-   A right answer is marked the way a tutor marks paper: a check is drawn, and
-   the right option gets a ribbon down its leading edge. A miss is crossed, never
-   shaken. Every mark is complete in its resting state; only the Full budget
-   draws it in. */
+   You shade a bubble, as on an answer sheet. Checking it turns the bubble green
+   with a drawn check, or red with a cross, so colour never speaks alone. */
 
-.quiz-option {
-  position: relative;
-  overflow: hidden;
+.quiz-bubble {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 650;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
-
-.quiz-option::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 3px;
-  background: var(--sage);
-  transform: scaleY(0);
-  transform-origin: top;
-}
-
-.quiz-option[data-state="answer"]::before { transform: none; }
-.quiz-option[data-state="wrong"]::before { transform: none; background: var(--rust); opacity: 0.7; }
-
-html[data-motion="full"] .quiz-option[data-state="answer"]::before,
-html[data-motion="full"] .quiz-option[data-state="wrong"]::before {
-  animation: feedback-ribbon var(--dur-slow) var(--ease-out) backwards;
-}
-
-@keyframes feedback-ribbon {
-  from { transform: scaleY(0); }
-}
+[data-state="picked"] > .quiz-bubble { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+[data-state="answer"] > .quiz-bubble { border-color: var(--sage); background: var(--sage); color: var(--surface); }
+[data-state="wrong"] > .quiz-bubble { border-color: var(--rust); background: var(--rust); color: var(--surface); }
 
 /* Unchecked options answer the pointer: the hairline warms and the row lifts a
    hair, as paper does under a fingertip. */

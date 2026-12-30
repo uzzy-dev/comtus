@@ -69,7 +69,7 @@ export default function FreeLimitWarningModal({
           <div>
             <div className="flex items-center gap-2">
               <Crown size={ICON.lg} className="text-brass shrink-0" />
-              <span className="font-display text-body font-[450] text-ink">
+              <span className="font-display text-body font-bold text-ink">
                 Hosted Claude passes
               </span>
             </div>

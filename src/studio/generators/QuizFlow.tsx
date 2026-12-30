@@ -159,17 +159,17 @@ Constraints: MCQ always has exactly 4 options; truefalse has options ["True","Fa
               className={btnGhost}
             >
               {f === "mcq"
-                ? "multiple choice"
+                ? "Multiple choice"
                 : f === "truefalse"
-                  ? "true / false"
+                  ? "True or false"
                   : f === "identification"
-                    ? "identification"
-                    : "problem solving"}
+                    ? "Identification"
+                    : "Problem solving"}
             </button>
           ))}
         </div>
       </Field>
-      <Field label="Topic scope" hint="Empty = the whole notebook.">
+      <Field label="Topic scope" hint="Leave it empty to cover the whole notebook.">
         <input
           value={scope}
           onChange={(e) => setScope(e.target.value)}
@@ -449,7 +449,7 @@ function QuizResults({
               style={{ strokeDashoffset: 100 - pct }}
             />
           </svg>
-          <div className="font-display text-[3.2rem] font-[420] leading-none text-lamp">
+          <div className="font-display text-[3.2rem] font-bold leading-none text-lamp">
             {shownPct}%
           </div>
         </div>
@@ -667,7 +667,7 @@ function QuizQuestionView({
                     onClick={() => setPicked((p) => p.map((v, i) => (i === idx ? oi : v)))}
                     whileTap={{ scale: 0.985 }}
                     data-state={state}
-                    className={`quiz-option flex w-full items-center gap-3 rounded-[var(--radius-dialog)] border px-4 py-3 text-left text-body transition-colors duration-med ${
+                    className={`quiz-option flex w-full items-center gap-3.5 rounded-[var(--radius-control)] border px-4 py-3 text-left text-body transition-colors duration-med ${
                       state === "picked"
                         ? "border-brass/50 bg-brass/[0.08]"
                         : state === "answer"
@@ -677,7 +677,7 @@ function QuizQuestionView({
                             : "border-hairline bg-ink/[0.02] hover:border-hairline-strong"
                     }`}
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-hairline-strong font-mono text-label text-muted">
+                    <span className="quiz-bubble">
                       {String.fromCharCode(65 + oi)}
                     </span>
                     <AssessmentContent inline className="min-w-0 flex-1 text-ink/90">{opt}</AssessmentContent>
@@ -696,13 +696,13 @@ function QuizQuestionView({
                 animate={ENTER.animate}
                 exit={{ opacity: 0 }}
                 transition={SOFT}
-                className="rounded-[var(--radius-dialog)] border border-moon/15 bg-moon/[0.05] px-4 py-3.5"
+                className="rounded-[var(--radius-sheet)] bg-raised px-5 py-4"
               >
                 <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-small font-semibold text-moon">Why</span>
+                  <span className="text-body font-semibold text-ink">Why</span>
                   {q.sourceHint && <span className="text-label text-muted">{q.sourceHint}</span>}
                 </div>
-                <AssessmentContent className="mt-1.5 text-small leading-relaxed text-ink/85">{q.rationale}</AssessmentContent>
+                <AssessmentContent className="mt-1 text-body leading-relaxed text-ink/85">{q.rationale}</AssessmentContent>
               </motion.div>
             )}
           </AnimatePresence>

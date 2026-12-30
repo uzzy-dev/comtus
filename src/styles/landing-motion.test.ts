@@ -20,7 +20,7 @@ import { describe, expect, it } from "vitest";
  */
 
 const CSS = readFileSync("src/landing/landing-motion.css", "utf8");
-const LANDING_CSS = readFileSync("src/landing/landing.css", "utf8");
+const LANDING_CSS = ["landing", "study-field-guide"].map((file) => readFileSync(`src/landing/${file}.css`, "utf8")).join("\n");
 const strip = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, "");
 
 interface Rule {

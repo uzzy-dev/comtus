@@ -42,8 +42,8 @@ const RECENT_LABELS: Partial<Record<GenerationKind, string>> = {
 
 /**
  * Practice mode: the study tools run in the middle of the desk instead of in
- * a dialog, with the tools on the left and the exam plan and weak topics on
- * the right. The notebook keeps it mounted while the student reads or chats,
+ * a dialog, with the tools on the left and the exam plan and recent work on
+ * the right. Between sittings the middle shows where the student stands. The notebook keeps it mounted while the student reads or chats,
  * so a sitting in progress is still there when they come back.
  */
 export default function PracticeDesk({
@@ -166,7 +166,7 @@ export default function PracticeDesk({
             <button
               key={tool.flow}
               type="button"
-              className="practice-rail-tool rule-bookmark"
+              className="practice-rail-tool"
               aria-current={activeFlow === tool.flow || activeKind === tool.flow ? "true" : undefined}
               data-active={activeFlow === tool.flow || activeKind === tool.flow ? "true" : undefined}
               onClick={() => openFlow(tool.flow)}
@@ -196,41 +196,10 @@ export default function PracticeDesk({
             )}
           </fieldset>
         )}
-
-        {recent.length > 0 && (
-          <section className="practice-recent" aria-labelledby={recentId}>
-            <h3 id={recentId}>Pick up again</h3>
-            <ul>
-              {recent.map((gen) => {
-                const attempt = lastAttempts.get(gen.id);
-                return (
-                  <li key={gen.id}>
-                    <button
-                      type="button"
-                      aria-current={stage.type === "open" && stage.gen.id === gen.id ? "true" : undefined}
-                      onClick={() => open(gen)}
-                    >
-                      <strong>{gen.title}</strong>
-                      <small>
-                        <span>{RECENT_LABELS[gen.kind]}</span>
-                        <span>{timeAgo(gen.createdAt)}</span>
-                        {attempt && (
-                          <span className="practice-recent-score">
-                            Last {fmtScore(attempt.score)}/{attempt.total}
-                          </span>
-                        )}
-                      </small>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
       </aside>
 
       <main className="practice-stage scroll-thin" aria-label="Practice">
-        {stage.type === "idle" && (
+        {stage.type === "idle" && (<>
           <section className="practice-sheet practice-welcome">
             <h1>Practice what you read.</h1>
             <p>
@@ -252,7 +221,11 @@ export default function PracticeDesk({
               </div>
             )}
           </section>
-        )}
+          <div className="practice-progress">
+            <StudyStanding notebookId={notebookId} version={version} onPractice={(topic) => openFlow("quiz", { quizScope: topic })} />
+            <Readiness notebookId={notebookId} version={version} onStart={(focus) => openFlow("quiz", { focus })} />
+          </div>
+        </>)}
 
         {stage.type === "setup" && (
           <section className="practice-sheet" aria-label={FLOW_TITLES[stage.flow]}>
@@ -326,7 +299,7 @@ export default function PracticeDesk({
         )}
       </main>
 
-      <aside className="practice-side scroll-thin" aria-label="Your progress">
+      <aside className="practice-side scroll-thin" aria-label="Your plan">
         <ExamPlan
           notebookId={notebookId}
           version={version}
@@ -334,8 +307,36 @@ export default function PracticeDesk({
           onPractice={(topic) => openFlow("quiz", { quizScope: topic ?? "" })}
           onMockExam={() => openFlow("exam")}
         />
-        <Readiness notebookId={notebookId} version={version} onStart={(focus) => openFlow("quiz", { focus })} />
-        <StudyStanding notebookId={notebookId} version={version} onPractice={(topic) => openFlow("quiz", { quizScope: topic })} />
+        {recent.length > 0 && (
+          <section className="practice-recent" aria-labelledby={recentId}>
+            <h3 id={recentId}>Pick up again</h3>
+            <ul>
+              {recent.map((gen) => {
+                const attempt = lastAttempts.get(gen.id);
+                return (
+                  <li key={gen.id}>
+                    <button
+                      type="button"
+                      aria-current={stage.type === "open" && stage.gen.id === gen.id ? "true" : undefined}
+                      onClick={() => open(gen)}
+                    >
+                      <strong>{gen.title}</strong>
+                      <small>
+                        <span>{RECENT_LABELS[gen.kind]}</span>
+                        <span>{timeAgo(gen.createdAt)}</span>
+                        {attempt && (
+                          <span className="practice-recent-score">
+                            Last {fmtScore(attempt.score)}/{attempt.total}
+                          </span>
+                        )}
+                      </small>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
       </aside>
 
       <Modal open={pendingStage !== null} onClose={() => setPendingStage(null)} title="Leave this sitting?">

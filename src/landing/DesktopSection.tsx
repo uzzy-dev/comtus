@@ -32,10 +32,9 @@ export default function DesktopSection() {
   return (
     <section id="desktop" className="landing-section landing-desktop" aria-labelledby="landing-desktop-title">
       <div className="landing-container">
-        <div className="landing-section-heading landing-desktop-heading" data-landing-reveal>
+        <div className="landing-section-heading landing-heading-split">
           <h2 id="landing-desktop-title">
-            The desk, installed.<br />
-            <em>On your machine.</em>
+            The desk, installed on your machine.
           </h2>
           <p>
             Comtus Desktop is the same notebook as an installed app, with its model running on your
@@ -44,7 +43,7 @@ export default function DesktopSection() {
         </div>
 
         <div className="landing-desktop-body">
-          <div className="sheet-loose landing-desktop-card" data-landing-reveal>
+          <div className="landing-desktop-card">
             <h3>{primary ? `Install for ${primary.label}` : "Install Comtus"}</h3>
             <p>Windows and macOS. No account.</p>
             {primary ? (
@@ -74,7 +73,7 @@ export default function DesktopSection() {
             <p className="landing-desktop-footnote">Updates arrive quietly inside the app.</p>
           </div>
 
-          <ol className="landing-desktop-steps" data-landing-reveal>
+          <ol className="landing-desktop-steps">
             <li>
               <span>Install Comtus</span>
               <p>Run the installer. The desk opens straight away; notebooks live in local storage.</p>
@@ -97,7 +96,7 @@ export default function DesktopSection() {
           </ol>
         </div>
 
-        <p className="landing-desktop-smarter" data-landing-reveal>
+        <p className="landing-desktop-smarter">
           A local model can stay on this machine. When a chapter calls for more, hosted access to{" "}
           <strong>Claude Opus 5.5 and Sonnet 5.5</strong> is a one-time PayPal top-up inside the app,
           under AI{" "}Models, then Smarter{" "}Models.

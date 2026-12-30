@@ -156,7 +156,7 @@ export function Dialog({
             tabIndex={-1}
           >
             <div className="flex items-center justify-between border-b border-hairline px-4 py-3 sm:px-6 sm:py-4">
-              <h2 id={titleId} className="font-display text-heading font-[450] text-ink">{title}</h2>
+              <h2 id={titleId} className="font-display text-heading font-bold text-ink">{title}</h2>
               <button
                 onClick={onClose}
                 className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-pill)] text-muted transition-all duration-med hover:rotate-90 hover:bg-ink/5 hover:text-ink active:scale-95"

@@ -1,4 +1,4 @@
-import { DeviceMobile, DotsThree, DownloadSimple, Notebook as NotebookIcon, PencilSimple, Trash } from "@phosphor-icons/react";
+import { DeviceMobile, DotsThree, DownloadSimple, PencilSimple, Trash } from "@phosphor-icons/react";
 import { IconButton, Menu } from "../ui";
 import type { Notebook } from "../lib/types";
 import { timeAgo } from "./ui";
@@ -11,6 +11,7 @@ export interface NotebookCardData extends Notebook {
 
 export default function NotebookCard({
   notebook,
+  cover = 1,
   onOpen,
   onRename,
   onExport,
@@ -18,6 +19,8 @@ export default function NotebookCard({
   onDelete,
 }: {
   notebook: NotebookCardData;
+  /** Which of the five covers it wears. */
+  cover?: number;
   onOpen: (id: string) => void;
   onRename: (notebook: Notebook) => void;
   onExport: (notebook: Notebook) => void;
@@ -27,26 +30,24 @@ export default function NotebookCard({
 }) {
   const countdown = examCountdown(notebook);
   return (
-    <div className="notebook-card card-paper-curl card-book-press">
+    <div className="notebook-card" data-cover={cover}>
       <button
         type="button"
         onClick={() => onOpen(notebook.id)}
         aria-label={`Open ${notebook.name}`}
         className="notebook-card-open"
       >
-        <span className="notebook-card-index" aria-hidden="true"><NotebookIcon size={ICON.lg} weight="light" /></span>
         <span className="notebook-card-title">
           {notebook.name}
         </span>
-        <span className="notebook-card-open-hint">Open notebook</span>
         <span className="notebook-card-meta">
           <span>
             {notebook.sourceCount} {notebook.sourceCount === 1 ? "source" : "sources"}
           </span>
-          {countdown && <span className="notebook-card-exam">{countdown}</span>}
           <time dateTime={new Date(notebook.updatedAt).toISOString()}>
-            Updated {timeAgo(notebook.updatedAt)}
+            {timeAgo(notebook.updatedAt)}
           </time>
+          {countdown && <span className="notebook-card-exam">{countdown}</span>}
         </span>
       </button>
 

@@ -1,30 +1,27 @@
 /* ==========================================================================
-   Landing motion: entrance, scroll and hover.
+   Landing motion: marks being made.
 
-   Everything here is progressive enhancement over the finished page in
-   landing.css. With motion off, with no scroll-timeline support, or with no
-   script, the page is already complete: no rule below hides anything at rest,
-   and every animation starts from a hidden frame only while it is running.
+   Nothing on this page slides in for the sake of it. What moves is what a pen,
+   a marker or a pencil would do: a phrase is highlighted, a passage is marked,
+   bubbles are shaded, a rule is drawn. Everything is progressive enhancement
+   over the finished page in landing.css: no rule below hides anything at rest.
 
    The student's motion budget (BRAND.md 5) is a real switch. It arrives as
    data-motion, on the landing root and on <html>:
 
-     full     rise and fade, drawn rules, the pen stroke, scroll progress
+     full     the marks are drawn, the headline is set line by line
      minimal  fade in place: nothing travels, nothing is drawn
-     none     nothing here applies (landing.css already rests every state)
+     none     nothing here applies
 
-   Scroll motion uses native timelines (animation-timeline), so it costs no
-   script, runs off the main thread for opacity and transform, and is tied to
-   the real scroll position: it can be scrubbed, and it can never be "stuck".
-   The whole block sits behind @supports. src/styles/landing-motion.test.ts
-   holds the line on the rules this file depends on.
+   Scroll motion uses native timelines behind @supports. src/styles/
+   landing-motion.test.ts holds the line on the rules this file depends on.
    ========================================================================== */
 
-/* The progress of a row arriving. 1 is "fully drawn", which is also the value
-   at rest, so a ruled margin is complete whenever nothing is animating it. */
+/* The progress of a rule being drawn. 1 is "fully drawn", which is also the
+   value at rest, so a rule is complete whenever nothing is animating it. */
 @property --reveal {
   syntax: "<number>";
-  inherits: false;
+  inherits: true;
   initial-value: 1;
 }
 
@@ -33,14 +30,12 @@
 @keyframes landing-rise {
   from {
     opacity: 0;
-    transform: translateY(var(--landing-rise, 14px));
-    --reveal: 0;
+    transform: translateY(var(--landing-rise, 12px));
   }
 }
 @keyframes landing-fade {
   from {
     opacity: 0;
-    --reveal: 0;
   }
 }
 @keyframes landing-line-up {
@@ -48,22 +43,41 @@
     transform: translateY(calc(100% + 0.4em));
   }
 }
-@keyframes landing-rule-in {
+@keyframes landing-highlight {
   from {
-    transform: scaleX(0);
-  }
-}
-@keyframes landing-draw {
-  from {
-    stroke-dashoffset: 1.02;
-  }
-}
-@keyframes landing-write {
-  from {
-    clip-path: inset(-0.15em 100% -0.3em -0.05em);
+    clip-path: inset(-5% 100% -5% 0);
   }
   to {
-    clip-path: inset(-0.15em -0.1em -0.3em -0.05em);
+    clip-path: inset(-5% -2% -5% -2%);
+  }
+}
+@keyframes landing-lamp-on {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.25;
+  }
+}
+@keyframes landing-shade {
+  from {
+    clip-path: circle(0 at 38% 42%);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+@keyframes landing-rule {
+  from {
+    --reveal: 0;
+  }
+}
+@keyframes landing-mark-in {
+  from {
+    background-color: transparent;
   }
 }
 @keyframes landing-progress {
@@ -71,117 +85,107 @@
     transform: scaleX(1);
   }
 }
-@keyframes landing-check {
+@keyframes landing-turn {
   from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes landing-mark-flash {
-  from {
-    background-color: color-mix(in srgb, var(--brass) 40%, transparent);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brass) 40%, transparent);
-  }
-  to {
-    background-color: color-mix(in srgb, var(--brass) 14%, transparent);
-    box-shadow: 0 0 0 9px transparent;
+    opacity: 0;
+    transform: perspective(1200px) rotateY(var(--turn, -38deg));
   }
 }
 
-/* ── 1 · The hero arrives ──────────────────────────────────────────────
-   Typeset, not faded: each line of the headline is lifted into its window,
-   the second a beat behind the first, then the pen draws its stroke under
-   the one phrase the sentence leans on. The page is readable and clickable
-   from the first frame; the whole sequence settles in about a second. */
+/* ── 1 · The desk ─────────────────────────────────────────────────────
+   The headline is set line by line with the marker already travelling over
+   the phrase that matters (its dark ink needs the yellow behind it), and the lamp comes on over the paper. Readable and clickable from
+   the first frame; the whole sequence settles in about a second. */
 
 .landing-home[data-motion="full"] .landing-line-text {
-  animation: landing-line-up 1000ms var(--ease-out) 60ms both;
+  animation: landing-line-up 900ms var(--ease-out) 40ms both;
 }
 .landing-home[data-motion="full"] .landing-line + .landing-line .landing-line-text {
-  animation-delay: 170ms;
+  animation-delay: 130ms;
 }
-.landing-home[data-motion="full"] .landing-ink-underline path {
-  animation: landing-draw 780ms var(--ease-inout) 620ms both;
+.landing-home[data-motion="full"] .landing-marker-stroke {
+  animation: landing-highlight 560ms var(--ease-out) 200ms both;
 }
-
-.landing-home[data-motion="full"] :is(.landing-hero-signature, .landing-hero-lead, .landing-hero-actions, .landing-hero-note) {
-  --landing-rise: 12px;
-  animation: landing-rise 640ms var(--ease-out) both;
+.landing-home[data-motion="full"] .landing-hero-desk::before {
+  animation: landing-lamp-on 900ms var(--ease-out) 420ms backwards;
 }
-.landing-home[data-motion="full"] .landing-hero-lead {
-  animation-delay: 200ms;
+.landing-home[data-motion="full"] .answer-sheet {
+  --landing-rise: 26px;
+  animation: landing-rise 800ms var(--ease-out) 120ms backwards;
 }
-.landing-home[data-motion="full"] .landing-hero-actions {
-  animation-delay: 270ms;
-}
-.landing-home[data-motion="full"] .landing-hero-note {
-  animation-delay: 340ms;
-}
-.landing-home[data-motion="full"] .landing-hero-signature::before {
-  transform-origin: 0 50%;
-  animation: landing-rule-in 700ms var(--ease-out) 120ms both;
-}
-/* The light comes up behind the headline as the page opens (landing.css). */
-.landing-home[data-motion="full"] .landing-hero::before {
-  animation: landing-fade 1400ms var(--ease-out) 160ms backwards;
+.landing-home[data-motion="minimal"] .landing-hero-inner {
+  animation: landing-fade var(--dur-slow) var(--ease-out) backwards;
 }
 
-.landing-home[data-motion="minimal"] .landing-hero-editorial {
-  animation: landing-fade var(--dur-slow) var(--ease-out) both;
-}
-
-/* Document pages open the same way, only quieter: kicker, title, standfirst. */
+/* Document pages open quietly: kicker, title, standfirst. */
 html[data-motion="full"] .landing-document-header > * {
-  --landing-rise: 10px;
-  animation: landing-rise 560ms var(--ease-out) both;
+  animation: landing-rise 520ms var(--ease-out) backwards;
 }
 html[data-motion="full"] .landing-document-header > :nth-child(2) {
-  animation-delay: 70ms;
+  animation-delay: 60ms;
 }
 html[data-motion="full"] .landing-document-header > :nth-child(3) {
-  animation-delay: 140ms;
+  animation-delay: 120ms;
 }
 
-/* ── 2 · The page comes into view as it is read ────────────────────────
-   Rows, headings and notes carry data-landing-reveal. Each has its own view
-   timeline, so a list staggers by itself as the eye travels down it, and the
-   hairline under a row is drawn by the same progress (--reveal). */
+/* ── 2 · Shading an answer ────────────────────────────────────────────── */
+
+.landing-home[data-motion="full"] .answer-sheet-choices :is([data-state="right"], [data-state="wrong"]) .answer-bubble {
+  animation: landing-shade 260ms var(--ease-out) both;
+}
+.landing-home[data-motion="full"] .answer-sheet-row i[data-shaded="true"] {
+  animation: landing-shade 260ms var(--ease-out) both;
+}
+.landing-home[data-motion="full"] .answer-sheet-result > p {
+  --landing-rise: 6px;
+  animation: landing-rise 320ms var(--ease-out) 90ms backwards;
+}
+.landing-home[data-motion="full"] .answer-sheet-source mark {
+  animation: landing-mark-in 520ms var(--ease-out) 420ms backwards;
+}
+.landing-home[data-motion="minimal"] .answer-sheet-result > p {
+  animation: landing-fade var(--dur-med) var(--ease-out) backwards;
+}
+
+/* The marker moves to the line you asked about. */
+.landing-home[data-motion="full"] .landing-evidence-page mark {
+  animation: landing-mark-in 420ms var(--ease-out) backwards;
+}
+
+/* The card turns over: whichever face is showing swings in from its edge. */
+.landing-home[data-motion="full"] .field-guide-card[data-turned="true"] .field-guide-card-answer {
+  --turn: 42deg;
+  animation: landing-turn 420ms var(--ease-out) backwards;
+}
+.landing-home[data-motion="minimal"] .field-guide-card[data-turned="true"] .field-guide-card-answer {
+  animation: landing-fade var(--dur-med) var(--ease-out) backwards;
+}
+
+/* ── 3 · Marks made as the page is read ───────────────────────────────── */
 
 @supports (animation-timeline: view()) {
   .landing-home[data-motion="full"] [data-landing-reveal] {
-    animation: landing-rise linear both;
+    animation: landing-rule linear both;
     animation-timeline: view();
-    animation-range: entry 0% entry 60%;
+    animation-range: entry 20% cover 30%;
   }
-  .landing-home[data-motion="minimal"] [data-landing-reveal] {
-    animation: landing-fade linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 60%;
+  /* The sample's score is shaded in, bubble by bubble, row by row. */
+  .landing-home[data-motion="full"] .landing-plan-sheet dl > div {
+    view-timeline: --landing-topic block;
   }
-
-  /* The italic words in a heading are written left to right a beat after the
-     heading has arrived. They follow the heading's own timeline, whose range is
-     sized by the heading and not by the window, so the last word is always
-     finished once the heading is fully on screen, on any display. Only on a
-     wide measure: a phrase that wraps would be revealed down both lines at once. */
-  /* The heading line itself is the timeline, not the block around it: a block that also holds a
-     paragraph and a button left half a word written while the heading sat in full view. */
-  .landing-home[data-motion="full"] :is(.landing-section h2, .field-guide-heading h2, .landing-closing-inner > p) {
-    view-timeline: --landing-heading block;
+  .landing-home[data-motion="full"] .landing-plan-bubbles i[data-shaded="true"]::after {
+    animation: landing-shade linear both;
+    animation-timeline: --landing-topic;
+    animation-range: cover calc(8% + var(--i, 0) * 1.6%) cover calc(13% + var(--i, 0) * 1.6%);
   }
-  @media (min-width: 761px) {
-    .landing-home[data-motion="full"] :is(.landing-section h2, .field-guide-heading h2, .landing-closing-inner > p) em {
-      animation: landing-write linear both;
-      animation-timeline: --landing-heading;
-      animation-range: entry 20% entry 100%;
-    }
+  .landing-home[data-motion="full"] .landing-plan-sheet dt mark {
+    animation: landing-mark-in linear both;
+    animation-timeline: --landing-topic;
+    animation-range: cover 16% cover 26%;
   }
-
-  /* Where you are on the page, as a brass ribbon along the foot of the bar.
-     It is the one thing in the nav that moves, and it carries information. */
-  html[data-motion="full"] .landing-nav::after {
+  /* Where you are on the page, along the foot of the bar. It is the one thing in
+     the nav that moves, and it carries information. */
+  html[data-motion="full"] .landing-home .landing-nav::after {
     animation: landing-progress linear both;
     animation-timeline: scroll(root block);
   }
@@ -191,8 +195,8 @@ html[data-motion="full"] .landing-document-header > :nth-child(3) {
   content: "";
   position: absolute;
   inset: auto 0 -1px;
-  height: 2px;
-  background: var(--brass);
+  height: 3px;
+  background: var(--brass-pale);
   transform: scaleX(0);
   transform-origin: 0 50%;
   pointer-events: none;
@@ -204,7 +208,7 @@ html[data-motion="full"]:has(.landing-home) {
   scroll-behavior: smooth;
 }
 
-/* ── 3 · The navigation answers the pointer ───────────────────────────── */
+/* ── 4 · The navigation answers the pointer ───────────────────────────── */
 
 .landing-nav-links a {
   position: relative;
@@ -213,8 +217,8 @@ html[data-motion="full"]:has(.landing-home) {
   content: "";
   position: absolute;
   inset-inline: 0;
-  bottom: 9px;
-  height: 1px;
+  bottom: 8px;
+  height: 2px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: 0 50%;
@@ -249,7 +253,7 @@ html[data-motion="full"] .landing-nav-toggle[aria-expanded="true"] .landing-nav-
   transform: rotate(45deg);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .landing-nav-links a::after {
     display: none;
   }
@@ -282,250 +286,19 @@ html[data-motion="full"] .landing-nav-toggle[aria-expanded="true"] .landing-nav-
   }
 }
 
-/* ── 4 · Questions open ───────────────────────────────────────────────
+/* ── 5 · Questions open ───────────────────────────────────────────────
    Height is never animated (it reflows the page on every frame). The answer
    settles into the space the row has just made for it. */
 
 .landing-home[data-motion="full"] .landing-faq-list details[open] > p {
-  --landing-rise: 8px;
+  --landing-rise: 6px;
   animation: landing-rise var(--dur-slow) var(--ease-out) both;
 }
 .landing-home[data-motion="minimal"] .landing-faq-list details[open] > p {
   animation: landing-fade var(--dur-med) var(--ease-out) both;
 }
 
-/* ── 5 · The sample notebook answers back ─────────────────────────────
-   Nothing here runs until the visitor has asked for something: the sample
-   opens already written. data-touched is set by their first interaction. */
-
-.landing-home[data-motion="full"] .landing-preview[data-touched="true"] :is(.landing-sample-answer > *, .landing-preview-practice, .landing-practice-feedback > span) {
-  --landing-rise: 8px;
-  animation: landing-rise 440ms var(--ease-out) both;
-}
-.landing-home[data-motion="full"] .landing-preview[data-touched="true"] .landing-sample-answer > :nth-child(2) {
-  animation-delay: 60ms;
-}
-.landing-home[data-motion="full"] .landing-preview[data-touched="true"] .landing-sample-answer > :nth-child(3) {
-  animation-delay: 130ms;
-}
-.landing-home[data-motion="minimal"] .landing-preview[data-touched="true"] :is(.landing-sample-answer > *, .landing-preview-practice, .landing-practice-feedback > span) {
-  animation: landing-fade var(--dur-med) var(--ease-out) both;
-}
-.landing-home[data-motion="full"] .landing-practice-options .is-correct > svg {
-  animation: landing-check 420ms var(--ease-out) 80ms both;
-}
-
-/* Following a citation lands on the passage and lets it flare once, the way a
-   citation settles onto its source in the desk. */
-.landing-home[data-motion="full"] .landing-sample-page:target mark {
-  animation: landing-mark-flash 1400ms var(--ease-out) 300ms both;
-}
-
-/* ── 6 · Scroll scenes ────────────────────────────────────────────────
-   Each section has one idea, and the scroll plays it. Every keyframe below
-   writes only its "from" frame, so the resting style is the finished scene.
-   Full budget only: at Minimal nothing travels and nothing is drawn.
-
-     hero        the headline lags and fades as the page is lifted past it
-     sample      the notebook is laid down flat onto the desk
-     subjects    two lines of subjects drift past in opposite directions
-     method      a brass thread joins the steps; each numeral is inked in
-                 and its paper prop arrives as the step is read
-     field guide the spare cards fan out behind the sample card
-     nightfall   one lamp comes up behind the last line
-     navigation  the bar turns to frosted paper once the page moves */
-
-@keyframes landing-hero-drift {
-  55% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(var(--landing-drift, 6vh));
-  }
-}
-@keyframes landing-lay-down {
-  from {
-    transform: rotateX(14deg) translateY(40px);
-    box-shadow: 0 70px 90px -40px color-mix(in srgb, var(--ink) 28%, transparent);
-  }
-}
-@keyframes landing-drift-left {
-  from {
-    transform: translateX(0);
-  }
-}
-@keyframes landing-drift-right {
-  from {
-    transform: translateX(-14%);
-  }
-}
-@keyframes landing-thread {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes landing-ink-fill {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-}
-@keyframes landing-slip-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px) rotate(0deg);
-  }
-}
-@keyframes landing-mark-in {
-  from {
-    background-color: transparent;
-  }
-}
-@keyframes landing-tick {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes landing-square-up {
-  from {
-    transform: none;
-  }
-}
-@keyframes landing-deal {
-  from {
-    transform: translateY(48px) rotate(-4deg);
-  }
-}
-@keyframes landing-lamp-up {
-  from {
-    opacity: 0.1;
-    transform: scale(0.5);
-  }
-}
-@keyframes landing-nav-settle {
-  from {
-    background-color: var(--ground);
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  /* Hero: the headline lags further behind than the copy beside it, so the two read as layers. */
-  .landing-home[data-motion="full"] .landing-hero {
-    view-timeline: --landing-hero block;
-  }
-  .landing-home[data-motion="full"] :is(.landing-hero h1, .landing-hero-copy) {
-    animation: landing-hero-drift linear both;
-    animation-timeline: --landing-hero;
-    animation-range: exit 0% exit 100%;
-  }
-  .landing-home[data-motion="full"] .landing-hero h1 {
-    --landing-drift: 9vh;
-  }
-  .landing-home[data-motion="full"] .landing-hero-copy {
-    --landing-drift: 4vh;
-  }
-
-  /* The sample arrives tilted away like a page held up to read, then settles flat by the time
-     its middle reaches the eye. It is fully usable at every step: nothing is hidden. */
-  .landing-home[data-motion="full"] .landing-preview-stage {
-    perspective: 1800px;
-    perspective-origin: 50% 100%;
-  }
-  .landing-home[data-motion="full"] .landing-preview {
-    transform-origin: 50% 100%;
-    animation: landing-lay-down linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 40%;
-  }
-
-  .landing-home[data-motion="full"] .landing-ribbon {
-    view-timeline: --landing-ribbon block;
-  }
-  .landing-home[data-motion="full"] .landing-ribbon-row:first-child .landing-ribbon-track {
-    animation: landing-drift-left linear both;
-    animation-timeline: --landing-ribbon;
-    animation-range: cover 0% cover 100%;
-  }
-  .landing-home[data-motion="full"] .landing-ribbon-row:last-child .landing-ribbon-track {
-    animation: landing-drift-right linear both;
-    animation-timeline: --landing-ribbon;
-    animation-range: cover 0% cover 100%;
-  }
-
-  /* The thread is drawn down the margin as the list passes the middle of the window. */
-  .landing-home[data-motion="full"] .landing-workflow::after {
-    animation: landing-thread linear both;
-    animation-timeline: --landing-thread;
-    animation-range: entry 40% cover 70%;
-  }
-  .landing-home[data-motion="full"] .landing-workflow > li {
-    view-timeline: --landing-step block;
-  }
-  .landing-home[data-motion="full"] .landing-step-number::after {
-    animation: landing-ink-fill linear both;
-    animation-timeline: --landing-step;
-    animation-range: cover 22% cover 44%;
-  }
-  .landing-home[data-motion="full"] .landing-artifact-sources > span {
-    animation: landing-slip-in linear both;
-    animation-timeline: --landing-step;
-    animation-range: cover 14% cover 34%;
-  }
-  .landing-home[data-motion="full"] .landing-artifact-sources > span:nth-child(2) {
-    animation-range: cover 19% cover 39%;
-  }
-  .landing-home[data-motion="full"] .landing-artifact-sources > span:nth-child(3) {
-    animation-range: cover 24% cover 44%;
-  }
-  .landing-home[data-motion="full"] .landing-artifact-passage {
-    animation: landing-slip-in linear both;
-    animation-timeline: --landing-step;
-    animation-range: cover 16% cover 34%;
-  }
-  .landing-home[data-motion="full"] .landing-artifact-passage mark {
-    animation: landing-mark-in linear both;
-    animation-timeline: --landing-step;
-    animation-range: cover 32% cover 48%;
-  }
-  .landing-home[data-motion="full"] .landing-artifact-ticks > span {
-    animation: landing-tick linear both;
-    animation-timeline: --landing-step;
-    animation-range: cover calc(16% + var(--i, 0) * 2.4%) cover calc(26% + var(--i, 0) * 2.4%);
-  }
-
-  .landing-home[data-motion="full"] .field-guide-figure {
-    view-timeline: --landing-deck block;
-  }
-  .landing-home[data-motion="full"] .field-guide-deck {
-    animation: landing-deal linear both;
-    animation-timeline: --landing-deck;
-    animation-range: entry 10% cover 45%;
-  }
-  .landing-home[data-motion="full"] .field-guide-deck::before,
-  .landing-home[data-motion="full"] .field-guide-deck::after {
-    animation: landing-square-up linear both;
-    animation-timeline: --landing-deck;
-    animation-range: cover 25% cover 55%;
-  }
-
-  .landing-home[data-motion="full"] .landing-nightfall {
-    view-timeline: --landing-night block;
-  }
-  .landing-home[data-motion="full"] .landing-nightfall::after {
-    animation: landing-lamp-up linear both;
-    animation-timeline: --landing-night;
-    animation-range: entry 15% entry 100%;
-  }
-
-  html[data-motion="full"] .landing-nav {
-    animation: landing-nav-settle linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0px 140px;
-  }
-}
-
-/* ── 7 · Paper keeps its content ──────────────────────────────────────── */
+/* ── 6 · Paper keeps its content ──────────────────────────────────────── */
 
 @media print {
   .landing-site *,

@@ -33,6 +33,7 @@ import {
 import { Field, inputCls, btnLamp, btnGhost, LampPulse, ErrorNote } from "../ui";
 import { ArrowCounterClockwise, Check, GraduationCap, Minus, PencilSimpleLine, Timer, X } from "@phosphor-icons/react";
 import { ICON } from "../../ui/iconScale";
+import "./study-feedback.css";
 
 /* ── PH PRC presets ───────────────────────────────────────── */
 
@@ -222,7 +223,7 @@ Constraints: MCQ items have exactly 4 options with answerIndex pointing at the k
               key={p.id}
               onClick={() => pickPreset(p.id)}
               aria-pressed={presetId === p.id}
-              className={`rounded-[var(--radius-dialog)] border px-3.5 py-3 text-left transition-colors ${
+              className={`flex flex-col justify-start rounded-[var(--radius-control)] border px-3.5 py-3 text-left transition-colors ${
                 presetId === p.id
                   ? "border-brass/50 bg-brass/[0.08]"
                   : "border-hairline bg-ink/[0.02] hover:border-hairline-strong"
@@ -259,7 +260,7 @@ Constraints: MCQ items have exactly 4 options with answerIndex pointing at the k
         </Field>
       </div>
 
-      <Field label={`Sections — ${total} items total`}>
+      <Field label={`Sections, ${total} items in total`}>
         <div className="space-y-2">
           {blueprint.sections.map((s, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -499,7 +500,7 @@ function ExamSitting({
     return (
       <div className="space-y-6">
         <div className="rounded-[var(--radius-dialog)] border border-hairline bg-ink/[0.02] p-6 text-center">
-          <div className="font-display text-[1.5rem] font-[430] text-ink">{payload.blueprint.title}</div>
+          <div className="font-display text-[1.5rem] font-bold text-ink">{payload.blueprint.title}</div>
           <div className="mt-2 text-label font-medium text-muted">
             {payload.blueprint.totalItems} items, {payload.blueprint.minutes} minutes, shaded scoring
           </div>
@@ -510,7 +511,7 @@ function ExamSitting({
             className="rounded-[var(--radius-dialog)] border border-hairline bg-ink/[0.02] p-5 text-left transition-colors hover:border-brass/40 hover:bg-brass/[0.04]"
           >
             <Timer size={ICON.lg} className="text-brass" />
-            <div className="mt-3 font-display text-[1.1rem] font-[440] text-ink">Simulated</div>
+            <div className="mt-3 font-display text-[1.1rem] font-bold text-ink">Simulated</div>
             <p className="mt-1.5 text-small leading-relaxed text-muted">
               Clock runs, answers stay hidden until you submit — the dress rehearsal.
             </p>
@@ -520,7 +521,7 @@ function ExamSitting({
             className="rounded-[var(--radius-dialog)] border border-hairline bg-ink/[0.02] p-5 text-left transition-colors hover:border-brass/40 hover:bg-brass/[0.04]"
           >
             <PencilSimpleLine size={ICON.lg} className="text-brass" />
-            <div className="mt-3 font-display text-[1.1rem] font-[440] text-ink">Drill</div>
+            <div className="mt-3 font-display text-[1.1rem] font-bold text-ink">Drill</div>
             <p className="mt-1.5 text-small leading-relaxed text-muted">
               Every answer explained the moment you commit — for learning, not timing.
             </p>
@@ -636,7 +637,8 @@ function ExamSitting({
                   aria-label={assessmentOptionLabel(opt, oi)}
                   onClick={() => setAnswers((a) => a.map((v, i) => (i === idx ? oi : v)))}
                   whileTap={{ scale: 0.985 }}
-                  className={`flex w-full items-center gap-3 rounded-[var(--radius-dialog)] border px-4 py-3 text-left text-body transition-colors duration-med ${
+                  data-state={state}
+                  className={`quiz-option flex w-full items-center gap-3.5 rounded-[var(--radius-control)] border px-4 py-3 text-left text-body transition-colors duration-med ${
                     state === "picked"
                       ? "border-brass/50 bg-brass/[0.08]"
                       : state === "answer"
@@ -646,7 +648,7 @@ function ExamSitting({
                           : "border-hairline bg-ink/[0.02] hover:border-hairline-strong"
                   }`}
                 >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-hairline-strong font-mono text-label text-muted">
+                  <span className="quiz-bubble">
                     {String.fromCharCode(65 + oi)}
                   </span>
                   <AssessmentContent inline className="min-w-0 flex-1 text-ink/90">{opt}</AssessmentContent>
@@ -876,7 +878,7 @@ function ExamResults({
         className="rounded-[var(--radius-dialog)] border border-hairline bg-ink/[0.02] p-7 text-center"
       >
         <div className="field-label">{title} — {scope === "misses" ? "Retake of missed items" : "Result"}</div>
-        <div className={`mt-3 font-display text-[2.8rem] font-[420] leading-none sm:text-[3.4rem] ${pct >= 75 ? "text-sage" : "text-lamp"}`}>
+        <div className={`mt-3 font-display text-[2.8rem] font-bold leading-none sm:text-[3.4rem] ${pct >= 75 ? "text-sage" : "text-lamp"}`}>
           {shownPct}%
         </div>
         <div className="mt-2 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 text-small text-muted">

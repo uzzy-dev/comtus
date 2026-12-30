@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { COMPAD_CUE, DESK_ACTIVITY, type CompadCue } from "../../lib/activity";
 import {
@@ -21,14 +21,6 @@ import { playSfx, unlockSfx } from "./sfx";
 import { DEFAULT_IDLE_MS, useIdleWatch } from "./useIdleWatch";
 import { studioNotebookIdFromPath } from "../studioPath";
 import "./companion.css";
-
-const MOTE_LAYOUT = [
-  { x: "12%", y: "78%", d: "0s", dur: "18s" },
-  { x: "28%", y: "86%", d: "3s", dur: "22s" },
-  { x: "61%", y: "72%", d: "7s", dur: "16s" },
-  { x: "74%", y: "88%", d: "1.5s", dur: "20s" },
-  { x: "88%", y: "80%", d: "5s", dur: "24s" },
-] as const;
 
 const SPEECH_MS = 3400;
 
@@ -245,21 +237,6 @@ export default function DeskLife({
 
   return (
     <div className="desk-life" data-watching={watching || undefined}>
-      <div className="studio-motes" aria-hidden>
-        {MOTE_LAYOUT.map((mote, i) => (
-          <span
-            key={i}
-            style={
-              {
-                ["--x"]: mote.x,
-                ["--y"]: mote.y,
-                ["--d"]: mote.d,
-                ["--dur"]: mote.dur,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
       {companion && (
         <PixelBatteryCompanion
           mood={mood ?? undefined}

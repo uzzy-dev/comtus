@@ -1,9 +1,8 @@
 import { useEffect, useId, useState } from "react";
-import { Target } from "@phosphor-icons/react";
 import { notebookStanding, type TopicStanding } from "../lib/attempts";
 import { Button } from "../ui";
 import { fmtScore } from "./generators/common";
-import { ICON } from "../ui/iconScale";
+import { ScoreBubbles } from "./StudyDashboard";
 
 const SHOWN = 4;
 const STEADY = 0.8;
@@ -46,10 +45,7 @@ export default function StudyStanding({
 
   return (
     <section className="study-standing" aria-labelledby={titleId}>
-      <div className="study-standing-heading">
-        <Target size={ICON.lg} aria-hidden="true" />
-        <h3 id={titleId}>Where you stand</h3>
-      </div>
+      <h3 id={titleId}>Where you stand</h3>
       {needsWork.length === 0 ? (
         <p className="study-standing-note">
           Every topic you’ve practised is holding at {STEADY * 100}% or better in your recent answers.
@@ -58,34 +54,18 @@ export default function StudyStanding({
         <>
           <p className="study-standing-note">From your recent quiz and exam answers, weakest first.</p>
           <ul className="study-standing-list">
-            {needsWork.map((t) => {
-              const ratio = t.earned / t.total;
-              return (
-                <li key={t.topic}>
-                  <div className="study-standing-row">
-                    <span className="study-standing-topic">{t.topic}</span>
-                    <span className="study-standing-count">
-                      {fmtScore(t.earned)} of {t.total}
-                    </span>
-                  </div>
-                  <div className="study-standing-bar" aria-hidden="true">
-                    <span
-                      data-level={ratio >= 0.5 ? "mid" : "low"}
-                      style={{ ["--ratio" as string]: Math.max(0.03, ratio) }}
-                    />
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="study-standing-practice"
-                    onClick={() => onPractice(t.topic)}
-                    aria-label={`Practice ${t.topic}`}
-                  >
-                    Practice
-                  </Button>
-                </li>
-              );
-            })}
+            {needsWork.map((t) => (
+              <li key={t.topic}>
+                <span className="study-standing-topic">{t.topic}</span>
+                <ScoreBubbles percent={(t.earned / t.total) * 100} />
+                <span className="study-standing-count">
+                  {fmtScore(t.earned)} of {t.total}
+                </span>
+                <Button variant="secondary" size="sm" onClick={() => onPractice(t.topic)} aria-label={`Practice ${t.topic}`}>
+                  Practice
+                </Button>
+              </li>
+            ))}
           </ul>
         </>
       )}

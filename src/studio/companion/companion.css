@@ -8,27 +8,27 @@ html[data-motion="full"] .compad-panel { animation: compad-panel-in var(--dur-me
 .compad-panel button:focus-visible, .compad-panel summary:focus-visible, .compad-panel textarea:focus-visible, .compad-panel input:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
 .compad-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 15px 10px 19px; }
 .compad-panel-header h2 { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 440; letter-spacing: -.02em; }
-.compad-panel-header p { margin: 2px 0 0; color: var(--sage); font-size: 11px; }
+.compad-panel-header p { margin: 2px 0 0; color: var(--sage); font-size: var(--text-label); }
 .compad-panel-header > button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
 .compad-panel-header > button:hover { background: var(--raised); color: var(--ink); }
 .compad-chat-target, .compad-chat { min-width: 0; }
 .compad-context { display: flex; flex-direction: column; gap: 3px; padding: 10px 19px; border-block: 1px solid var(--hairline); background: color-mix(in srgb, var(--raised) 45%, transparent); }
-.compad-context strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
-.compad-context > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+.compad-context strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-label); font-weight: 500; }
+.compad-context > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--text-label); }
 .compad-transcript { height: 170px; overflow-y: auto; overflow-x: hidden; padding: 17px 19px; overscroll-behavior: contain; scrollbar-width: thin; }
 .compad-transcript:focus-visible { outline: 2px solid var(--brass); outline-offset: -3px; }
 .compad-empty > p { margin: 0 0 8px; font-family: var(--font-read); font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
-.compad-empty > span { display: block; max-width: 280px; color: var(--muted); font-size: 12px; line-height: 1.7; }
-.compad-empty button { min-height: 44px; margin-top: 7px; color: var(--brass); text-align: left; text-decoration: underline; text-underline-offset: 4px; font-size: 12px; }
+.compad-empty > span { display: block; max-width: 280px; color: var(--muted); font-size: var(--text-label); line-height: 1.7; }
+.compad-empty button { min-height: 44px; margin-top: 7px; color: var(--brass); text-align: left; text-decoration: underline; text-underline-offset: 4px; font-size: var(--text-label); }
 .compad-question { margin-bottom: 17px; padding: 11px 13px; border-radius: var(--radius-field); background: var(--raised); }
-.compad-question > span, .compad-answer-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 500; }
+.compad-question > span, .compad-answer-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: var(--text-label); font-weight: 500; }
 .compad-question > p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; }
 .compad-answer { min-width: 0; margin-bottom: 20px; }
 .compad-answer .md { font-size: 13px; overflow-wrap: anywhere; }
 .compad-answer .md pre { max-width: 100%; overflow-x: auto; }
 .compad-answer button { min-height: 36px; }
-.compad-progress { margin: 5px 0; color: var(--muted); font-size: 12px; }
-.compad-model-notice, .compad-error { margin: 0; padding: 9px 19px; font-size: 12px; line-height: 1.65; }
+.compad-progress { margin: 5px 0; color: var(--muted); font-size: var(--text-label); }
+.compad-model-notice, .compad-error { margin: 0; padding: 9px 19px; font-size: var(--text-label); line-height: 1.65; }
 .compad-model-notice { background: color-mix(in srgb, var(--brass) 6%, transparent); color: var(--muted); }
 .compad-model-notice button { min-height: 36px; color: var(--brass); text-decoration: underline; text-underline-offset: 3px; }
 .compad-error { max-height: 96px; overflow: auto; color: var(--rust); }
@@ -40,19 +40,19 @@ html[data-motion="full"] .compad-panel { animation: compad-panel-in var(--dur-me
 .compad-send { display: grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-control); background: var(--brass); color: var(--ground); }
 .compad-send:disabled { opacity: .4; cursor: default; }
 .compad-panel-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 16px; }
-.compad-panel-actions button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 3px; color: var(--brass); font-size: 12px; }
-.compad-greeting { margin: 11px 18px 0; padding-left: 10px; border-left: 2px solid var(--sage); color: var(--sage); font-family: var(--font-read); font-size: 13px; line-height: 1.6; }
+.compad-panel-actions button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 3px; color: var(--brass); font-size: var(--text-label); }
+.compad-greeting { margin: 11px 18px 0; color: var(--sage); font-family: var(--font-read); font-size: 13px; line-height: 1.6; }
 .compad-options { border-top: 1px solid var(--hairline); }
-.compad-options summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 19px; color: var(--muted); font-size: 12px; list-style: none; cursor: pointer; }
+.compad-options summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 19px; color: var(--muted); font-size: var(--text-label); list-style: none; cursor: pointer; }
 .compad-options summary::-webkit-details-marker { display: none; }
 .compad-options[open] summary > svg { transform: rotate(180deg); }
 .compad-options-body { padding: 5px 19px 13px; }
-.compad-options-body label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+.compad-options-body label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--text-label); }
 .compad-options-body output { color: var(--muted); font-variant-numeric: tabular-nums; }
 .compad-options-body input { width: 100%; min-height: 44px; accent-color: var(--brass); cursor: ew-resize; }
-.compad-options-body > button { min-height: 40px; color: var(--brass); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.compad-options-body > button { min-height: 40px; color: var(--brass); font-size: var(--text-label); text-decoration: underline; text-underline-offset: 3px; }
 .compad-shortcuts { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 7px; border-top: 1px solid var(--hairline); }
-.compad-shortcuts button { min-height: 40px; color: var(--muted); font-size: 12px; }
+.compad-shortcuts button { min-height: 40px; color: var(--muted); font-size: var(--text-label); }
 @media (max-width: 480px) { .compad-compose textarea { font-size: 16px; } .compad-transcript { height: 150px; } }
 
 .desk-life {
@@ -72,35 +72,6 @@ html[data-motion="full"] .compad-panel { animation: compad-panel-in var(--dur-me
 .desk-life[data-watching] { z-index: 230; }
 .desk-life[data-watching] .cozy-pixel-battery-companion { pointer-events: none !important; }
 
-.studio-motes {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.studio-motes span {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--brass-pale) 70%, white);
-  box-shadow: 0 0 8px var(--glow-warm);
-  opacity: 0.35;
-  animation: mote-drift var(--dur) linear infinite;
-  animation-delay: var(--d);
-  left: var(--x);
-  top: var(--y);
-}
-
-@keyframes mote-drift {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  12% { opacity: 0.45; }
-  80% { opacity: 0.2; }
-  100% { transform: translate3d(18px, -46vh, 0); opacity: 0; }
-}
-
 :where(.milestone-chip) {
   display: inline-flex;
   align-items: center;
@@ -112,7 +83,7 @@ html[data-motion="full"] .compad-panel { animation: compad-panel-in var(--dur-me
   background: color-mix(in srgb, var(--brass) 10%, transparent);
   color: var(--brass);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--text-label);
   letter-spacing: 0.06em;
 }
 
@@ -151,7 +122,6 @@ html[data-motion="full"] .compad-panel { animation: compad-panel-in var(--dur-me
 
 .milestone-card[data-held="true"] {
   border-color: color-mix(in srgb, var(--tone) 32%, var(--hairline));
-  box-shadow: 0 0 18px -8px var(--glow-warm);
 }
 
 /* Unheld marks stay readable: they say what to do next. */
@@ -211,7 +181,7 @@ html[data-motion="full"] .milestone-card .ink-mark path {
 .milestone-date {
   margin-top: 0.3rem;
   color: var(--tone);
-  font-size: 11px;
+  font-size: var(--text-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -254,7 +224,7 @@ html[data-motion="full"] .milestone-meter::after {
 .milestone-toast-kicker {
   margin: 0;
   color: var(--brass);
-  font-size: 11px;
+  font-size: var(--text-label);
   font-weight: 600;
 }
 .milestone-toast-title {
@@ -268,7 +238,7 @@ html[data-motion="full"] .milestone-meter::after {
 .milestone-toast-line {
   margin: 1px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-label);
 }
 
 .kind-tile {
@@ -278,11 +248,4 @@ html[data-motion="full"] .milestone-meter::after {
 
 .kind-tile .kind-icon {
   color: var(--kind);
-}
-
-/* ── Reduced motion: the ambient mote loop rests; nothing else loops here. ── */
-@media (prefers-reduced-motion: reduce) {
-  .studio-motes span {
-    animation: none !important;
-  }
 }

@@ -390,7 +390,7 @@ export default function SettingsModal({
                 }}
                 className={`flex items-center justify-center gap-2 rounded-[var(--radius-dialog)] py-2.5 px-3 text-small font-medium transition-all active:scale-[0.98] ${
                   settingsMode === "starter"
-                    ? "border border-brass/50 bg-brass/20 text-brass font-semibold shadow-[0_2px_12px_rgba(227,176,75,0.15)]"
+                    ? "border border-brass/50 bg-brass/20 text-brass font-semibold"
                     : "text-muted hover:text-ink hover:bg-ink/[0.03]"
                 }`}
               >
@@ -410,7 +410,7 @@ export default function SettingsModal({
                 }}
                 className={`flex items-center justify-center gap-2 rounded-[var(--radius-dialog)] py-2.5 px-3 text-small font-medium transition-all active:scale-[0.98] ${
                   settingsMode === "advanced"
-                    ? "border border-brass/50 bg-brass/20 text-brass font-semibold shadow-[0_2px_12px_rgba(227,176,75,0.15)]"
+                    ? "border border-brass/50 bg-brass/20 text-brass font-semibold"
                     : "text-muted hover:text-ink hover:bg-ink/[0.03]"
                 }`}
               >
@@ -430,7 +430,7 @@ export default function SettingsModal({
                 }}
                 className={`flex items-center justify-center gap-2 rounded-[var(--radius-dialog)] py-2.5 px-3 text-small font-medium transition-all active:scale-[0.98] ${
                   settingsMode === "smarter"
-                    ? "border border-brass/50 bg-brass/20 text-brass font-semibold shadow-[0_2px_12px_rgba(227,176,75,0.15)]"
+                    ? "border border-brass/50 bg-brass/20 text-brass font-semibold"
                     : "text-muted hover:text-ink hover:bg-ink/[0.03]"
                 }`}
               >
@@ -449,14 +449,14 @@ export default function SettingsModal({
           {settingsMode === "starter" && (
             <div key={settingsMode} className="space-y-5 anim-fade anim-fade--fast">
               {/* 1-Click OpenRouter Connect Hero Box */}
-              <div className="overflow-hidden rounded-[var(--radius-dialog)] border border-brass/40 bg-gradient-to-b from-brass/[0.12] to-brass/[0.03] p-4.5 shadow-[0_4px_24px_rgba(227,176,75,0.09)] space-y-3.5">
+              <div className="overflow-hidden rounded-[var(--radius-dialog)] border border-brass/40 bg-gradient-to-b from-brass/[0.12] to-brass/[0.03] p-4.5 space-y-3.5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-dialog)] bg-brass/25 text-brass">
                         <Sparkle size={ICON.md} weight="fill" />
                       </span>
-                      <span className="font-display text-lead font-[480] text-ink">
+                      <span className="font-display text-lead font-bold text-ink">
                         Connect OpenRouter
                       </span>
                       {isOpenRouterConnected ? (
@@ -479,7 +479,7 @@ export default function SettingsModal({
                   <button
                     type="button"
                     onClick={() => void startOpenRouterOAuth()}
-                    className="shrink-0 inline-flex items-center justify-center gap-2 rounded-[var(--radius-dialog)] bg-brass px-4.5 py-2.5 text-small font-semibold text-ground shadow-[0_2px_14px_rgba(227,176,75,0.25)] hover:bg-brass-deep hover:scale-[1.02] active:scale-[0.98] transition-all"
+                    className="shrink-0 inline-flex items-center justify-center gap-2 rounded-[var(--radius-dialog)] bg-brass px-4.5 py-2.5 text-small font-semibold text-ground hover:bg-brass-deep hover:scale-[1.02] active:scale-[0.98] transition-all"
                   >
                     <Sparkle size={ICON.sm} weight="fill" />
                     <span>{isOpenRouterConnected ? "Re-authorize (1-Click)" : "Connect with Google or GitHub"}</span>
@@ -522,7 +522,7 @@ export default function SettingsModal({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-lead font-[450] text-ink">
+                    <span className="font-display text-lead font-bold text-ink">
                       Choose a model
                     </span>
                     <span className="text-label text-sage bg-sage/10 border border-sage/25 px-2 py-0.5 rounded-[var(--radius-pill)]">
@@ -555,7 +555,7 @@ export default function SettingsModal({
                         }}
                         className={`group relative overflow-hidden rounded-[var(--radius-dialog)] border p-4 text-left transition-all active:scale-[0.98] ${
                           isSelected
-                            ? "border-brass/70 bg-brass/[0.12] shadow-[0_0_24px_rgba(227,176,75,0.16)] ring-1 ring-brass/50"
+                            ? "border-brass/70 bg-brass/[0.12] ring-1 ring-brass/50"
                             : "border-hairline bg-ground/50 hover:border-hairline-strong hover:bg-ground/80"
                         }`}
                       >
@@ -704,7 +704,7 @@ export default function SettingsModal({
                           key={k.id}
                           className={`rounded-[var(--radius-dialog)] border p-2.5 flex flex-col justify-between transition-all ${
                             isActive
-                              ? "border-brass/60 bg-brass/[0.09] shadow-[0_0_15px_rgba(227,176,75,0.1)]"
+                              ? "border-brass/60 bg-brass/[0.09]"
                               : "border-hairline bg-ground/60 hover:border-hairline-strong"
                           }`}
                         >
@@ -950,7 +950,7 @@ export default function SettingsModal({
 
                 if (isPro) {
                   return (
-                    <div className="overflow-hidden rounded-[var(--radius-dialog)] border border-brass/40 bg-brass/[0.08] p-4.5 space-y-3.5 shadow-[0_0_20px_rgba(227,176,75,0.08)]">
+                    <div className="overflow-hidden rounded-[var(--radius-dialog)] border border-brass/40 bg-brass/[0.08] p-4.5 space-y-3.5">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-brass/20 pb-3">
                         <div className="flex items-center gap-2">
                           <div className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-field)] bg-brass/20 text-brass">
@@ -1000,7 +1000,7 @@ export default function SettingsModal({
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-brass/15 pb-3">
                       <div className="flex items-center gap-2">
                         <Crown size={ICON.lg} className="text-brass shrink-0" />
-                        <span className="font-display text-lead font-[450] text-ink">
+                        <span className="font-display text-lead font-bold text-ink">
                           Smarter models: Claude Opus 5.5 and Sonnet 5.5
                         </span>
                       </div>
@@ -1029,7 +1029,7 @@ export default function SettingsModal({
                               onClick={() => setSelectedPlan(plan)}
                               className={`text-left rounded-[var(--radius-dialog)] border p-2.5 sm:p-3 flex flex-col justify-between transition-all active:scale-[0.98] ${
                                 isPlanSelected
-                                  ? "border-brass/70 bg-brass/[0.12] shadow-[0_0_20px_rgba(227,176,75,0.15)] ring-1 ring-brass/40"
+                                  ? "border-brass/70 bg-brass/[0.12] ring-1 ring-brass/40"
                                   : "border-hairline bg-ink/[0.03] hover:border-hairline-strong"
                               }`}
                             >
@@ -1215,7 +1215,7 @@ export default function SettingsModal({
                     onClick={() => set({ effort: e.id })}
                     className={`flex min-h-[42px] flex-col items-center justify-center rounded-[var(--radius-field)] px-2 py-1 text-center transition-all active:scale-[0.97] ${
                       active
-                        ? "grad-lamp font-semibold text-ground shadow-[0_2px_12px_rgba(227,176,75,0.25)]"
+                        ? "grad-lamp font-semibold text-ground"
                         : "text-muted hover:text-ink hover:bg-ink/[0.03]"
                     }`}
                   >

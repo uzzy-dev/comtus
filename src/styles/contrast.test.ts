@@ -35,6 +35,7 @@ const ratio = (a: string, b: string): number => {
 describe.each([
   ["Daylight", ":root"],
   ["Lamplight", 'html[data-theme="dark"]'],
+  ["Desk", ".theme-desk {"],
 ])("%s contrast", (_label, sel) => {
   const b = block(sel);
 

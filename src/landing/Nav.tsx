@@ -9,7 +9,7 @@ import { LampSwitch } from "../ui/LampSwitch";
 
 const LINKS = [
   { label: "How it works", hash: "#how-it-works" },
-  { label: "Model access", hash: "#model-access" },
+  { label: "Pricing", hash: "#model-access" },
   { label: "Desktop app", hash: "#desktop" },
   { label: "Questions", hash: "#faq" },
 ];
@@ -66,7 +66,7 @@ export default function Nav({ onLanding = false }: { onLanding?: boolean }) {
   }, [open]);
 
   return (
-    <header className="landing-nav">
+    <header className={onLanding ? "landing-nav theme-desk" : "landing-nav"}>
       <div className="landing-container landing-nav-inner">
         <Link to="/" className="landing-wordmark" aria-label="Comtus home">comtus<span aria-hidden="true">.</span></Link>
         <nav ref={navigationRef} id="landing-navigation" className="landing-nav-links" aria-label="Main navigation" data-open={open}>

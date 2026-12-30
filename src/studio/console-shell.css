@@ -15,11 +15,10 @@
   align-items: center;
   gap: 14px;
   flex-shrink: 0;
-  min-height: calc(52px + var(--sat));
-  padding: calc(var(--sat) + 4px) 16px 4px;
-  border-bottom: 1px solid var(--hairline-strong);
-  background: color-mix(in srgb, var(--surface) 74%, var(--ground));
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--leather) 6%, transparent);
+  min-height: calc(60px + var(--sat));
+  padding: calc(var(--sat) + 6px) 16px 6px;
+  background: var(--ground);
+  color: var(--ink);
 }
 
 .workspace-back {
@@ -39,14 +38,6 @@
 
 .workspace-heading { flex: 1; min-width: 0; display: flex; align-items: center; }
 .workspace-actions { display: flex; flex-shrink: 0; align-items: center; gap: 2px; }
-.workspace-pane-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-inline: 2px;
-  padding-inline: 4px;
-  border-inline: 1px solid var(--hairline);
-}
 
 .workspace-title {
   width: 100%;
@@ -58,8 +49,9 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: var(--text-heading);
-  font-weight: 480;
+  font-size: 1.375rem;
+  font-weight: 750;
+  font-stretch: 88%;
   letter-spacing: -0.015em;
   text-overflow: ellipsis;
 }
@@ -77,15 +69,15 @@
   gap: 2px;
   padding: 3px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .workspace-mode {
   display: inline-flex;
   align-items: center;
   gap: 0.4375rem;
-  min-height: 32px;
-  padding: 0 0.875rem;
+  min-height: 38px;
+  padding: 0 1.125rem;
   border-radius: var(--radius-pill);
   color: var(--muted);
   font-size: var(--text-small);
@@ -95,7 +87,7 @@
   transition: color var(--dur-fast);
 }
 .workspace-mode:hover { color: var(--ink); }
-.workspace-mode[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.workspace-mode[aria-pressed="true"] { color: var(--ground); font-weight: 650; }
 /* One raised tab for the whole switch: it slides to the mode you pick
    (a shared layout in Workspace.tsx) instead of each button lighting up. */
 .workspace-mode-thumb {
@@ -103,18 +95,12 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--surface);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--leather) 18%, transparent);
+  background: var(--ink);
 }
-.workspace-mode[aria-pressed="true"] svg { color: var(--brass); }
 .workspace-mode:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 
+/* The tab bar at the foot of the page takes over below this width. */
 @media (max-width: 1023px) {
-  .workspace-mode { padding-inline: 0.625rem; }
-}
-
-/* Phones switch modes from the tab bar instead. */
-@media (max-width: 639px) {
   .workspace-modes { display: none; }
 }
 
@@ -128,16 +114,11 @@
   .workspace-header .icon-btn { min-width: 44px; min-height: 44px; }
 }
 
-@media (max-width: 1023px) {
-  .workspace-header .workspace-pane-toggle,
-  .workspace-header .workspace-pane-group { display: none; }
-}
-
 @media (max-width: 639px) {
   .workspace-header { min-height: calc(48px + var(--sat)); padding: calc(var(--sat) + 4px) 8px 4px; gap: 4px; }
   .workspace-back { padding: 0; min-width: 44px; min-height: 44px; border: 0; }
   .workspace-back span { display: none; }
-  .workspace-title { font-size: var(--text-heading); padding-inline: 4px; }
+  .workspace-title { font-size: 1.1875rem; padding-inline: 4px; }
   .workspace-actions { gap: 0; }
 }
 

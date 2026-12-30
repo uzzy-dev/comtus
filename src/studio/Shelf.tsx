@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  BookOpen,
   ArrowRight,
   CaretDown,
   DeviceMobile,
@@ -34,7 +33,8 @@ import { ReceiveFromDeviceDialog, SendToDeviceDialog, receiveCodeFromHash } from
 import { useDesk } from "./DeskContext";
 import { modLabel } from "./shortcuts";
 import { detectPlatform, isTauri } from "../lib/desktop";
-import { timeAgo } from "./ui";
+import { examCountdown } from "../lib/exam";
+import { notebookCovers, timeAgo } from "./ui";
 import { useMotionMode } from "./fx";
 import "./shelf.css";
 import { ICON } from "../ui/iconScale";
@@ -143,6 +143,8 @@ export default function Shelf({
 
   const recentNotebooks = useMemo(() => [...notebooks].sort((a, b) => b.updatedAt - a.updatedAt), [notebooks]);
   const latestNotebook = recentNotebooks[0];
+  // Covers follow the order notebooks were made, so the first five never share one.
+  const covers = useMemo(() => notebookCovers(notebooks), [notebooks]);
   const processedNotebooks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return q ? recentNotebooks.filter((nb) => nb.name.toLowerCase().includes(q)) : recentNotebooks;
@@ -227,8 +229,8 @@ export default function Shelf({
     <DeskShell onSettings={openSettings} onNewNotebook={() => setCreating(true)}>
       <div className="shelf-page bg-desk-surface" data-motion={motionMode}>
         <a className="shelf-skip-link" href="#shelf-main">Skip to notebooks</a>
-        <div className="shelf-content">
-          <header className="shelf-header">
+        <div className="shelf-desk theme-desk">
+          <header className="shelf-header shelf-content">
             <Link to="/" aria-label="Back to landing" className="shelf-brand">
               comtus<span aria-hidden="true">.</span>
             </Link>
@@ -244,23 +246,21 @@ export default function Shelf({
               </IconButton>
             </div>
           </header>
-
-          <main id="shelf-main" tabIndex={-1}>
-            <div className="shelf-intro">
-              <div>
-                <span className="shelf-kicker">Your notebooks</span>
-                <h1>Your study desk<span>.</span></h1>
-                <p>A home for your sources. Room for your thinking.</p>
+          <div className="shelf-intro shelf-content">
+            <h1>Your study desk</h1>
+            {notebooks.length > 0 && (
+              <div className="shelf-intro-actions">
+                {openMenu}
+                <Button variant={notebooks.length > 1 ? "secondary" : "primary"} className="shelf-new" icon={<Plus size={ICON.lg} aria-hidden="true" />} onClick={() => setCreating(true)}>
+                  New notebook
+                </Button>
               </div>
-              {notebooks.length > 0 && (
-                <div className="shelf-intro-actions">
-                  {openMenu}
-                  <Button className="shelf-new" icon={<Plus size={ICON.lg} aria-hidden="true" />} onClick={() => setCreating(true)}>
-                    New notebook
-                  </Button>
-                </div>
-              )}
-            </div>
+            )}
+          </div>
+        </div>
+
+        <div className="shelf-content">
+          <main id="shelf-main" tabIndex={-1}>
 
             <input
               ref={fileRef}
@@ -301,74 +301,61 @@ export default function Shelf({
             ) : notebooks.length === 0 ? (
               <section className="shelf-start" aria-labelledby="shelf-start-title">
                 <div className="shelf-start-copy">
-                  <span className="shelf-kicker">A notebook of your own</span>
-                  <h2 id="shelf-start-title">What are you<br /><em>working on?</em></h2>
-                  <p>A course. An exam. A question that won’t leave you alone. Give it a notebook and start making connections.</p>
+                  <h2 id="shelf-start-title">What are you studying?</h2>
+                  <p>Give each course or exam its own notebook. Name it now and add the material as you go.</p>
                   <Button className="shelf-new" icon={<Plus size={ICON.lg} aria-hidden="true" />} onClick={() => setCreating(true)}>
                     New notebook
                   </Button>
-                  <span className="shelf-start-note">Start with a name. Add the material as you go.</span>
                 </div>
-                <div className="shelf-start-page">
-                  <div className="shelf-page-heading"><BookOpen size={ICON.xxl} weight="light" aria-hidden="true" /><span>Inside your notebook</span></div>
-                  <ol className="shelf-start-steps" aria-label="How a notebook works">
+                <ol className="shelf-start-steps" aria-label="How a notebook works">
                   <li>
-                    <div>
-                      <h3>Add your sources</h3>
-                      <p>Bring in documents, links, or your own notes.</p>
-                    </div>
+                    <h3>Add your sources</h3>
+                    <p>Bring in documents, links, or your own notes.</p>
                   </li>
                   <li>
-                    <div>
-                      <h3>Talk it through</h3>
-                      <p>Ask questions and follow answers back to your sources.</p>
-                    </div>
+                    <h3>Talk it through</h3>
+                    <p>Ask questions and follow answers back to your sources.</p>
                   </li>
                   <li>
-                    <div>
-                      <h3>Make it stick</h3>
-                      <p>Turn your material into quizzes, flashcards, and study guides.</p>
-                    </div>
+                    <h3>Make it stick</h3>
+                    <p>Turn your material into quizzes, flashcards, and study guides.</p>
                   </li>
-                  </ol>
-                  <p className="shelf-page-foot">From a source to an idea you can explain.</p>
-                </div>
+                </ol>
                 <div className="shelf-start-open-row">
-                  <FolderOpen size={ICON.xl} aria-hidden="true" />
-                  <span>Bringing a notebook with you?</span>
+                  <span>Already have a notebook?</span>
                   <button type="button" className="shelf-start-open" onClick={pickFile}>Open its file</button>
                   <span>or</span>
                   <button type="button" className="shelf-start-open" onClick={() => setReceiving({ code: "" })}>receive it from another device</button>
                 </div>
               </section>
             ) : (
-              <>
-                {latestNotebook && notebooks.length > 1 && !searchQuery.trim() && (
+              <div className="shelf-board">
+                {latestNotebook && notebooks.length > 1 && (
                   <section className="shelf-resume" aria-label="Continue studying">
-                    <div className="shelf-resume-mark" aria-hidden="true"><BookOpen size={ICON.xl} weight="light" /></div>
                     <div className="shelf-resume-copy">
-                      <span className="shelf-kicker">Last opened</span>
+                      <p>Last opened {timeAgo(latestNotebook.updatedAt)}</p>
                       <h2>{latestNotebook.name}</h2>
                       <p>
-                        Updated {timeAgo(latestNotebook.updatedAt)}
                         <span>{latestNotebook.sourceCount} {latestNotebook.sourceCount === 1 ? "source" : "sources"}</span>
+                        {examCountdown(latestNotebook) && <mark>{examCountdown(latestNotebook)}</mark>}
                       </p>
                     </div>
-                    <Button variant="secondary" iconEnd={<ArrowRight size={ICON.lg} aria-hidden="true" />} onClick={() => onOpen(latestNotebook.id)}>
+                    <Button iconEnd={<ArrowRight size={ICON.lg} aria-hidden="true" />} onClick={() => onOpen(latestNotebook.id)}>
                       Continue studying
                     </Button>
                   </section>
                 )}
 
-                {onReview && !searchQuery.trim() && <StudyDashboard notebooks={notebooks} onReview={onReview} />}
-                {onReview && <ReviewDueStrip onReview={onReview} />}
+                {onReview && (
+                  <div className="shelf-today">
+                    <StudyDashboard notebooks={notebooks} onReview={onReview} />
+                    <ReviewDueStrip onReview={onReview} />
+                  </div>
+                )}
 
                 <section className="shelf-collection" aria-labelledby="shelf-collection-title">
                   <div className="shelf-toolbar">
-                    <div className="shelf-collection-heading">
-                      <h2 id="shelf-collection-title">All notebooks <span>{notebooks.length}</span></h2>
-                      <p>Most recently updated first</p>
-                    </div>
+                    <h2 id="shelf-collection-title">Notebooks <span>{notebooks.length}</span></h2>
                     {(notebooks.length > 1 || Boolean(searchQuery.trim())) && (
                       <div className="shelf-search">
                         <MagnifyingGlass size={ICON.lg} aria-hidden="true" />
@@ -417,6 +404,7 @@ export default function Shelf({
                         <li key={nb.id}>
                           <NotebookCard
                             notebook={nb}
+                            cover={covers.get(nb.id)}
                             onOpen={onOpen}
                             onRename={(notebook) => {
                               setRenamingNotebook(notebook);
@@ -431,7 +419,7 @@ export default function Shelf({
                     </ul>
                   )}
                 </section>
-              </>
+              </div>
             )}
 
             {needsKey && (
@@ -450,7 +438,6 @@ export default function Shelf({
               </aside>
             )}
             <footer className="shelf-footer">
-              <span>Rough thought, polished.</span>
               <p>{needsBackup ? "Your latest work needs a backup." : "Notebooks are saved on this device."} <button type="button" onClick={() => openSettings("settings")}>Keep a backup</button></p>
             </footer>
           </main>

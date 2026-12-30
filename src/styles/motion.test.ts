@@ -30,7 +30,7 @@ function tsxFiles(): string[] {
     .map((rel) => `src/${rel.split("\\").join("/")}`);
 }
 
-/** Selectors of the ambient loops: the lamp, the dust, the thinking
+/** Selectors of the ambient loops: the lamp, the thinking
  *  shimmer, the waiting dots, the answer's caret. Informational loops (the
  *  button spinner, the skeleton shimmer, the toast fuse, progress bars) are
  *  not ambient — they carry information, so they keep running in every tier. */
@@ -38,7 +38,6 @@ const AMBIENT = [
   ".breathe",
   ".send-halo",
   ".bar-sheen",
-  ".studio-motes span",
   ".thinking-live",
   ".typing-harmonic-dot",
   ".stream-typing-beacon",

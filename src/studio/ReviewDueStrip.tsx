@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Cards } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { listDueDecks, type DueDeck } from "../lib/reviews";
 import { DESK_ACTIVITY } from "../lib/activity";
 import "./review-due.css";
@@ -51,16 +51,11 @@ export default function ReviewDueStrip({
 
   return (
     <section className="review-due" aria-labelledby="review-due-title">
-      <div className="review-due-head">
-        <Cards className="review-due-icon" size={ICON.xxl} weight="light" aria-hidden="true" />
-        <div>
-          <h2 id="review-due-title">Ready for review</h2>
-          <p>
-            {totalDue} {totalDue === 1 ? "card is" : "cards are"} due
-            {decks.length > 1 ? ` across ${decks.length} decks` : ""}. A short review now keeps them in memory.
-          </p>
-        </div>
-      </div>
+      <h2 id="review-due-title">Ready for review</h2>
+      <p>
+        {totalDue} {totalDue === 1 ? "card is" : "cards are"} due
+        {decks.length > 1 ? ` across ${decks.length} decks` : ""}. A short review now keeps them in memory.
+      </p>
       <ul className="review-due-list">
         {decks.slice(0, SHOWN).map((deck) => (
           <li key={deck.generationId}>

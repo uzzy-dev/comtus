@@ -134,7 +134,7 @@ export function Sheet({
             tabIndex={-1}
           >
             <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
-              <h2 id={titleId} className="font-display text-heading font-[450] text-ink">
+              <h2 id={titleId} className="font-display text-heading font-bold text-ink">
                 {title}
               </h2>
               <button onClick={onClose} className="icon-btn icon-btn-ghost icon-btn-md" aria-label="Close">

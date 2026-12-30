@@ -1,7 +1,8 @@
 /* ==========================================================================
    Comtus design tokens — the single source of truth.
 
-   Spec: docs/superpowers/specs/2026-09-04-frontier-study-desk-design.md 4-6.
+   Spec: BRAND.md 3 to 5. The look is an exam answer sheet under a green desk
+   lamp: white paper, bottle-green ink for actions, lamp yellow for evidence.
    Hex literals are legal HERE AND NOWHERE ELSE under src/. Everything else
    reads var(--token) or derives with color-mix().
 
@@ -12,7 +13,11 @@
      - Text on a --brass or --brass-deep fill is always --ground.
        --brass-deep is the pressed fill, never a text colour.
      - Text on a --candle fill is --leather. --candle is fill-only.
-     - --brass-pale is decorative glow only; active rims use --brass.
+     - --brass-pale is the highlighter: a fill behind --ink in Daylight and
+       behind --ground in Lamplight, never a text colour in Daylight.
+     - --sage and --rust mark right and wrong, always beside a mark or a word.
+   The names (brass, candle, leather, moon) are the desk's from before the
+   repaint. They are roles, not hues.
    src/styles/contrast.test.ts asserts every one of these pairs.
    ========================================================================== */
 
@@ -33,9 +38,12 @@
   --desk-rail: 3rem;
 
   /* ── Radii ───────────────────────────────────────────────────────────── */
-  --radius-control: 6px;
-  --radius-field: 10px;
-  --radius-dialog: 12px;
+  /* Paper is square, marks are round: sheets take --radius-sheet, anything
+     you press or shade takes --radius-pill, multi-line rows --radius-control. */
+  --radius-sheet: 4px;
+  --radius-control: 8px;
+  --radius-field: 8px;
+  --radius-dialog: 10px;
   --radius-pill: 999px;
 
   /* ── Icon scale ──────────────────────────────────────────────────────── */
@@ -98,38 +106,44 @@
   --leading-read: 1.75;
 
   /* ── Daylight palette (spec 4) ───────────────────────────────────────── */
-  --ground: #f5f1e8;
-  --surface: #fcfaf4;
-  --raised: #eae4d6;
-  --ink: #0b132b;
-  --muted: #5a6274;
-  --hairline: rgba(27, 35, 52, 0.12);
-  --hairline-strong: rgba(27, 35, 52, 0.22);
-  --brass: #845c16;
-  --brass-deep: #5b3f0f;
-  --brass-pale: #e3b04b;
-  --leather: #4a2e1b;
-  --moon: #6b6052;
-  --moondeep: #453e34;
-  --sage: #3f6e48;
-  --rust: #a04d43;
-  --candle: #ef8328;
+  --ground: #f1f4ef;
+  --surface: #ffffff;
+  --raised: #e4ebe4;
+  /* Notebook covers. White labels sit on them, never text. */
+  --cover-1: #0d5540;
+  --cover-2: #2f5374;
+  --cover-3: #a8402c;
+  --cover-4: #8a6a12;
+  --cover-5: #5e3b58;
+  --ink: #0f1f19;
+  --muted: #4f5f57;
+  --hairline: rgba(15, 31, 25, 0.12);
+  --hairline-strong: rgba(15, 31, 25, 0.24);
+  --brass: #0d5540;
+  --brass-deep: #083a2c;
+  --brass-pale: #f7d154;
+  --leather: #1b1a08;
+  --moon: #4a5f73;
+  --moondeep: #33434f;
+  --sage: #1b7044;
+  --rust: #b23a2b;
+  --candle: #f7a23b;
 
-  --glow-warm: rgba(132, 92, 22, 0.14);
-  --glow-cool: rgba(107, 96, 82, 0.12);
+  --glow-warm: rgba(247, 209, 84, 0.34);
+  --glow-cool: rgba(74, 95, 115, 0.12);
 
   /* ── Elevation (spec 4, rule 3: shadow or hairline, never both) ──────── */
-  --elev-card: 1px 2px 0 rgba(92, 61, 30, 0.14), 0 4px 14px -3px rgba(74, 46, 27, 0.12);
-  --elev-lift: 2px 4px 0 rgba(92, 61, 30, 0.2), 0 8px 20px -4px rgba(74, 46, 27, 0.18);
-  --elev-modal: 0 28px 64px -12px rgba(27, 35, 52, 0.28);
+  --elev-card: 0 1px 2px rgba(9, 30, 22, 0.1), 0 6px 18px -8px rgba(9, 30, 22, 0.16);
+  --elev-lift: 0 2px 4px rgba(9, 30, 22, 0.1), 0 14px 30px -12px rgba(9, 30, 22, 0.26);
+  --elev-modal: 0 28px 64px -12px rgba(9, 30, 22, 0.32);
 
   /* ── Glass: floating layers only (Compad, the focus timer, toasts) ───── */
   /* Paper stays paper. Glass is for what floats above the page, so the page
      shows through blurred; the fill stays opaque enough for --muted text. */
-  --glass-fill: color-mix(in srgb, var(--surface) 80%, transparent);
-  --glass-edge: rgba(74, 46, 27, 0.14);
+  --glass-fill: color-mix(in srgb, var(--surface) 86%, transparent);
+  --glass-edge: rgba(9, 30, 22, 0.14);
   --glass-sheen: rgba(255, 255, 255, 0.7);
-  --glass-shadow: 0 18px 44px -18px rgba(74, 46, 27, 0.35), 0 2px 8px -3px rgba(74, 46, 27, 0.16);
+  --glass-shadow: 0 18px 44px -18px rgba(9, 30, 22, 0.35), 0 2px 8px -3px rgba(9, 30, 22, 0.16);
 
   color-scheme: light;
 }
@@ -139,34 +153,71 @@
    landing ends at night). It sets the tokens only; the band paints itself. */
 html[data-theme="dark"],
 .theme-lamplight {
-  --ground: #14100c;
-  --surface: #1d1712;
-  --raised: #261e18;
-  --ink: #f2ede3;
-  --muted: #a59a8a;
-  --hairline: rgba(242, 237, 227, 0.09);
-  --hairline-strong: rgba(242, 237, 227, 0.18);
-  --brass: #e3b04b;
-  --brass-deep: #c99236;
-  --brass-pale: #f0ce8c;
-  --leather: #4a2e1b;
-  --moon: #c4b8a5;
-  --moondeep: #3d352b;
-  --sage: #8fbf98;
-  --rust: #db7b6f;
-  --candle: #ff9e43;
+  --ground: #0b1411;
+  --surface: #121e19;
+  --raised: #1a2923;
+  --cover-1: #17684f;
+  --cover-2: #3d6488;
+  --cover-3: #a24a38;
+  --cover-4: #86691f;
+  --cover-5: #704a69;
+  --ink: #eaf2ec;
+  --muted: #9bb0a5;
+  --hairline: rgba(234, 242, 236, 0.1);
+  --hairline-strong: rgba(234, 242, 236, 0.2);
+  --brass: #f4cf57;
+  --brass-deep: #d9b13a;
+  --brass-pale: #fbe08a;
+  --leather: #1b1a08;
+  --moon: #a9bccd;
+  --moondeep: #2c3b44;
+  --sage: #7ed3a0;
+  --rust: #f0887a;
+  --candle: #ffb454;
 
-  --glow-warm: rgba(227, 176, 75, 0.22);
-  --glow-cool: rgba(196, 184, 165, 0.18);
+  --glow-warm: rgba(244, 207, 87, 0.16);
+  --glow-cool: rgba(169, 188, 205, 0.16);
 
-  --elev-card: 1px 2px 0 rgba(10, 7, 4, 0.55), 0 8px 24px -4px rgba(10, 7, 4, 0.5);
-  --elev-lift: 2px 4px 0 rgba(10, 7, 4, 0.65), 0 12px 28px -4px rgba(10, 7, 4, 0.6), 0 0 24px var(--glow-warm);
+  --elev-card: 0 1px 2px rgba(2, 8, 6, 0.5), 0 8px 24px -8px rgba(2, 8, 6, 0.6);
+  --elev-lift: 0 2px 4px rgba(2, 8, 6, 0.55), 0 16px 32px -10px rgba(2, 8, 6, 0.7);
   --elev-modal: 0 40px 100px -20px rgba(0, 0, 0, 0.7);
 
-  --glass-fill: color-mix(in srgb, var(--surface) 74%, transparent);
-  --glass-edge: rgba(242, 237, 227, 0.12);
-  --glass-sheen: rgba(242, 237, 227, 0.1);
-  --glass-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.65), 0 0 28px -10px var(--glow-warm);
+  --glass-fill: color-mix(in srgb, var(--surface) 84%, transparent);
+  --glass-edge: rgba(234, 242, 236, 0.14);
+  --glass-sheen: rgba(234, 242, 236, 0.08);
+  --glass-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
 
   color-scheme: dark;
+}
+
+/* ── The desk ─────────────────────────────────────────────────────────── */
+/* Bottle-green leather under a lit lamp. It lends itself to one band of a page
+   (the landing's hero, its closing and the footer), in both themes. Like
+   .theme-lamplight it sets tokens only; the band paints itself. */
+.theme-desk {
+  --ground: #0b3b2d;
+  --surface: #104a39;
+  --raised: #155642;
+  --ink: #f4f8f2;
+  --muted: #bdd3c6;
+  --hairline: rgba(244, 248, 242, 0.16);
+  --hairline-strong: rgba(244, 248, 242, 0.32);
+  --brass: #f7d154;
+  --brass-deep: #ffe07a;
+  --brass-pale: #f7d154;
+  --leather: #1b1a08;
+  --moon: #c6d6e2;
+  --moondeep: #2c4a4a;
+  --sage: #93e3b4;
+  --rust: #ffb3a6;
+  --candle: #ffb454;
+  --glow-warm: rgba(247, 209, 84, 0.2);
+  --glow-cool: rgba(198, 214, 226, 0.16);
+
+  color-scheme: dark;
+}
+html[data-theme="dark"] .theme-desk {
+  --ground: #08291f;
+  --surface: #0d382b;
+  --raised: #124536;
 }

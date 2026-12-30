@@ -55,7 +55,7 @@ export default function MilestonesPanel({
                 {isHeld ? <InkMark kind="check" /> : <span className="milestone-seal-blank" />}
               </span>
               <div className="min-w-0">
-                <h3 className="font-display text-body font-[450] text-ink">{m.title}</h3>
+                <h3 className="font-display text-body font-bold text-ink">{m.title}</h3>
                 <p className="mt-0.5 text-small leading-relaxed text-muted">{m.line}</p>
                 {isHeld && (
                   <p className="milestone-date">

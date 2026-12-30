@@ -288,10 +288,7 @@ export default function StudioPane({
       <div className="study-tools-body scroll-thin">
         {onOpenPractice ? (
         <section aria-labelledby={createStudyId}>
-          <div className="study-tools-intro">
-            <h3 id={createStudyId}>Make something to read.</h3>
-            <p>Guides and summaries written from your sources.</p>
-          </div>
+          <h3 id={createStudyId} className="study-tools-heading">Write from your sources</h3>
           <div className="guide-tools">
             {DOCUMENT_TOOLS.map((tool) => (
               <button key={tool.kind} type="button" className="guide-tool" onClick={() => openAid(tool.kind)}>
@@ -303,14 +300,11 @@ export default function StudioPane({
               <Presentation size={ICON.lg} aria-hidden="true" />
               <span className="guide-tool-copy"><strong>Slides & deck</strong><small>An outline you can present from.</small></span>
             </button>
+            <button type="button" className="guide-tool" onClick={() => onOpenPractice()}>
+              <ListChecks size={ICON.lg} aria-hidden="true" />
+              <span className="guide-tool-copy"><strong>Test yourself in Practice</strong><small>Quizzes, cards and mock exams.</small></span>
+            </button>
           </div>
-          <Button variant="secondary" className="practice-tool rule-bookmark" onClick={() => onOpenPractice()}>
-            <span className="practice-tool-icon"><ListChecks size={ICON.xl} aria-hidden="true" /></span>
-            <span className="practice-tool-copy">
-              <strong>Test yourself in Practice</strong>
-              <span>Quizzes, flashcards, mock exams and essay feedback</span>
-            </span>
-          </Button>
         </section>
         ) : (
         <section aria-labelledby={createStudyId}>
@@ -323,7 +317,7 @@ export default function StudioPane({
               <Button
                 key={tool.flow}
                 variant="secondary"
-                className={`practice-tool rule-bookmark${tool.flow === "quiz" ? " practice-tool-primary" : ""}`}
+                className={`practice-tool${tool.flow === "quiz" ? " practice-tool-primary" : ""}`}
                 onClick={() => (tool.flow === "quiz" ? openQuiz() : setFlow(tool.flow))}
               >
                 <span className="practice-tool-icon"><tool.icon size={ICON.xl} aria-hidden="true" /></span>

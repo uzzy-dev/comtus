@@ -112,18 +112,6 @@ html[data-motion="minimal"] .focus-panel { animation: focus-panel-fade var(--dur
 }
 .focus-dial circle { stroke-width: 4; }
 
-/* A faint lamp behind the dial while the clock runs. */
-.focus-dial::before {
-  content: "";
-  position: absolute;
-  inset: 18%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 16%, transparent), transparent);
-  opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease-out);
-}
-.focus-timer[data-running] .focus-dial::before { opacity: 1; }
-
 .focus-dial-face { position: relative; display: grid; justify-items: center; gap: 2px; }
 .focus-dial-phase { color: var(--tone); font-size: var(--text-label); font-weight: 600; }
 .focus-dial-time {
@@ -134,7 +122,7 @@ html[data-motion="minimal"] .focus-panel { animation: focus-panel-fade var(--dur
   letter-spacing: -.015em;
   line-height: 1.05;
 }
-.focus-dial-state { color: var(--muted); font-size: 12px; }
+.focus-dial-state { color: var(--muted); font-size: var(--text-label); }
 
 /* Four sessions to a round; a kept one is filled with ink. */
 .focus-rounds {
@@ -181,6 +169,6 @@ html[data-motion="minimal"] .focus-panel { animation: focus-panel-fade var(--dur
   padding-top: 12px;
   border-top: 1px solid var(--glass-edge);
 }
-.focus-length > span { color: var(--muted); font-size: 12px; }
+.focus-length > span { color: var(--muted); font-size: var(--text-label); }
 .focus-length .segmented { width: 100%; }
 .focus-length .segmented-option { flex: 1; }

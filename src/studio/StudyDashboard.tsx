@@ -7,6 +7,7 @@ import { Button } from "../ui";
 import { QuizConfigForm } from "./generators/QuizFlow";
 import { Modal } from "./ui";
 import { loadFocus } from "./focus";
+import "./review-due.css";
 
 type Snapshot = ReturnType<typeof assess>;
 
@@ -17,6 +18,15 @@ function Evidence({ data }: { data: Snapshot }) {
         <>{data.percent}% across {data.total} recent answers. {data.topics.length > 1 && <>{data.steady.length} of {data.topics.length} topics at 80% or higher.</>}</>}
       {data.mocks.length > 0 && <> Latest mock exam {data.mocks[0]}%{data.mocks.length > 1 && <>, previously {data.mocks[1]}%</>}.</>}
     </p>
+  );
+}
+
+/** The score as a row of an answer sheet. The sentence beside it says the same in words. */
+export function ScoreBubbles({ percent }: { percent: number }) {
+  return (
+    <span className="score-bubbles" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, i) => <i key={i} data-shaded={i < Math.round(percent / 10)} />)}
+    </span>
   );
 }
 
@@ -42,7 +52,7 @@ export function Readiness({ notebookId, version, onStart }: {
   if (!data) return null;
   return (
     <section className="study-standing" aria-label="Exam readiness">
-      <div className="study-standing-heading"><h3>Exam readiness</h3></div>
+      <h3>Exam readiness</h3>
       <Evidence data={data} />
       <details className="text-small text-muted">
         <summary className="cursor-pointer">How this is measured</summary>
@@ -90,17 +100,19 @@ export default function StudyDashboard({ notebooks, onReview }: {
 
   if (!rows.length) return null;
   return (
-    <section className="my-6" aria-label="Today's study plan">
-      <h2 className="font-display text-title">Today’s study plan</h2>
+    <section className="study-plan" aria-label="Today's study plan">
+      <h2>Today’s study plan</h2>
       <ul>
-        {rows.slice(0, 3).map(({ notebook, data, countdown }, i) => (
-          <li key={notebook.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline py-3">
-            <div className="min-w-0">
-              <h3 className="break-words font-semibold">{notebook.name} {countdown && <span className="text-brass">{countdown}</span>}</h3>
+        {rows.slice(0, 3).map(({ notebook, data, countdown }) => (
+          <li key={notebook.id}>
+            <div className="study-plan-copy">
+              <h3>{notebook.name}</h3>
+              {countdown && <p className="study-plan-exam">{countdown}</p>}
+              {data.percent !== null && <ScoreBubbles percent={data.percent} />}
               <Evidence data={data} />
             </div>
             {notebook.sourceCount > 0 && (
-              <Button size="sm" className="max-w-full" variant={i === 0 ? "primary" : "secondary"}
+              <Button size="sm" className="max-w-full" variant="secondary"
                 onClick={() => setActive({ notebook, data, countdown })}>
                 <span className="truncate">{action(data.focus)}</span>
               </Button>

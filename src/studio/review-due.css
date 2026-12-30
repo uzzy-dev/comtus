@@ -1,124 +1,33 @@
-/* "Ready for review" strip on the library pages — tokens only. */
+/* What to do today: the study plan and the cards that are due. Shared by the web
+   shelf, where the two lie on one sheet, and the desktop library. */
 
-.review-due {
-  margin-top: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-dialog);
-  background: color-mix(in oklab, var(--sage) 5%, var(--surface));
-  font-family: var(--font-ui);
-}
+:is(.study-plan, .review-due) { font-family: var(--font-ui); }
+:is(.study-plan, .review-due) h2 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 1.375rem; font-weight: 750; font-stretch: 88%; line-height: 1.2; letter-spacing: -.018em; }
+:is(.study-plan, .review-due) + .review-due { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+:is(.study-plan, .review-due) ul { display: grid; margin: 0; padding: 0; list-style: none; }
 
-.review-due-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-}
+.study-plan li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.875rem 1.5rem; padding-block: 1.125rem; }
+.study-plan li + li { border-top: 1px solid var(--hairline-strong); }
+.study-plan-copy { display: grid; flex: 1 1 15rem; gap: 0.25rem; min-width: 0; }
+.study-plan h3 { overflow-wrap: anywhere; font-size: 1.0625rem; font-weight: 650; line-height: 1.35; }
+.study-plan-exam { font-size: 0.9375rem; font-weight: 550; }
+.study-plan .btn { min-height: 40px; }
 
-.review-due-icon {
-  flex-shrink: 0;
-  margin-top: 0.125rem;
-  color: var(--sage);
-}
+/* A score, shaded the way it would be on the form. */
+.score-bubbles { display: flex; gap: 5px; padding-block: 0.375rem 0.25rem; }
+.score-bubbles i { width: 14px; height: 14px; border: 1.5px solid color-mix(in srgb, var(--ink) 38%, transparent); border-radius: 50%; }
+.score-bubbles i[data-shaded="true"] { background: var(--ink); border-color: var(--ink); }
 
-.review-due h2 {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.1875rem;
-  font-weight: 500;
-  line-height: 1.4;
-}
+.review-due > p { margin: 0.375rem 0 0; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+.review-due .review-due-list { margin-top: 0.625rem; }
+.review-due-deck { display: flex; align-items: center; gap: 0.75rem; min-height: 60px; padding: 0.5rem 0.75rem; margin-inline: -0.75rem; width: calc(100% + 1.5rem); border-radius: var(--radius-control); color: var(--ink); text-align: left; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+.review-due-deck:hover { background-color: var(--raised); }
+.review-due-deck:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+.review-due-copy { display: grid; flex: 1; min-width: 0; }
+.review-due-notebook, .review-due-deck-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-due-notebook { font-size: 1rem; font-weight: 600; }
+.review-due-deck-title { color: var(--muted); font-size: 0.875rem; }
+.review-due-count { flex-shrink: 0; padding: 0.125rem 0.5rem; background: var(--brass-pale); color: var(--leather); font-size: 0.875rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.review-due-arrow { flex-shrink: 0; color: var(--muted); }
 
-.review-due-head p,
-.review-due-more {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.55;
-}
-
-.review-due-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.625rem;
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.review-due-deck {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 56px;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-field);
-  background: var(--surface);
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
-}
-
-.review-due-deck:hover {
-  border-color: color-mix(in oklab, var(--sage) 45%, var(--hairline-strong));
-  background: var(--raised);
-}
-
-.review-due-deck:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 2px;
-}
-
-.review-due-copy {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-
-.review-due-notebook,
-.review-due-deck-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.review-due-notebook {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.review-due-deck-title {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.review-due-count {
-  flex-shrink: 0;
-  color: var(--sage);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.review-due-arrow {
-  flex-shrink: 0;
-  color: var(--muted);
-}
-
-@media (max-width: 639px) {
-  .review-due {
-    padding: 1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .review-due-deck {
-    transition: none;
-  }
-}
+@media (prefers-reduced-motion: reduce) { .review-due-deck { transition: none; } }

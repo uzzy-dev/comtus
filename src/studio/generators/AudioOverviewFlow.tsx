@@ -221,7 +221,7 @@ export function AudioOverviewViewer({
       {/* Interactive Transcript */}
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h4 className="font-display text-body font-[450] text-ink">Conversation Transcript</h4>
+          <h4 className="font-display text-body font-bold text-ink">Conversation Transcript</h4>
           <span className="text-label text-muted">Alex & Sam</span>
         </div>
 

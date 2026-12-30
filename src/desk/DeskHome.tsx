@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import {
-  BookOpen,
+  ArrowRight,
   CaretDown,
-  DotsThreeVertical,
+  Check,
   DeviceMobile,
-  DownloadSimple,
   FolderOpen,
   ListDashes,
   MagnifyingGlass,
-  PencilSimple,
+  Plug,
   Plus,
   SquaresFour,
-  Trash,
-  WarningCircle,
   X,
 } from "@phosphor-icons/react";
 import { liveQuery } from "dexie";
@@ -21,17 +18,14 @@ import { exportNotebook, openNotebookText, readNotebookFileNative } from "../lib
 import { isTauri } from "../lib/desktop";
 import { ReceiveFromDeviceDialog, SendToDeviceDialog } from "../studio/DeviceTransfer";
 import type { Notebook } from "../lib/types";
-import StudyGlyph from "../components/icons/StudyGlyph";
-import ComtusLogo from "../components/brand/ComtusLogo";
-import { ByokBadge, ProBadge, SettingsButton, CreateNotebookEmblem } from "../components/brand/BrandControls";
-import { EXIT, POPOVER, SOFT, Spotlight, staggerDelay } from "../studio/fx";
-import { Modal, Field, inputCls, btnLamp, btnGhost, timeAgo } from "../studio/ui";
+import { Modal, Field, inputCls, btnLamp, btnGhost, notebookCovers, timeAgo } from "../studio/ui";
 import { examCountdown } from "../lib/exam";
-import { AnimatePresence, motion } from "motion/react";
-import { useSettings } from "../lib/settings";
 import { useBackupReminder } from "../lib/backupStatus";
 import StudyDashboard from "../studio/StudyDashboard";
 import ReviewDueStrip from "../studio/ReviewDueStrip";
+import NotebookCard, { type NotebookCardData } from "../studio/NotebookCard";
+import { Button, Empty, IconButton, Input, Menu, Segmented } from "../ui";
+import "../studio/shelf.css";
 import { ICON } from "../ui/iconScale";
 
 type SortOption = "recent" | "az" | "oldest" | "sources";
@@ -41,10 +35,6 @@ const SORT_LABEL: Record<SortOption, string> = {
   oldest: "Oldest",
   sources: "Most sources",
 };
-
-interface NotebookWithCount extends Notebook {
-  sourceCount: number;
-}
 
 export default function DeskHome({
   needsSetup,
@@ -64,17 +54,13 @@ export default function DeskHome({
   onImport: () => void;
   onSettings: () => void;
 }) {
-  const isPro = useSettings((s) => Boolean(s.isPro && s.planTier !== "free"));
-  const planTier = useSettings((s) => s.planTier);
   const needsBackup = useBackupReminder();
 
-  const [notebooks, setNotebooks] = useState<NotebookWithCount[]>([]);
+  const [notebooks, setNotebooks] = useState<NotebookCardData[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [activeTab, setActiveTab] = useState<"all" | "my">("all");
   const [sortOption, setSortOption] = useState<SortOption>("recent");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortMenuOpen, setSortMenuOpen] = useState(false);
 
   // Dialog states
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -83,10 +69,7 @@ export default function DeskHome({
   const [newNotebookName, setNewNotebookName] = useState("");
   const [renamingNotebook, setRenamingNotebook] = useState<Notebook | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
-  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  const sortMenuRef = useRef<HTMLDivElement>(null);
 
   // Live query for notebooks and their source counts
   useEffect(() => {
@@ -112,20 +95,6 @@ export default function DeskHome({
     });
 
     return () => sub.unsubscribe();
-  }, []);
-
-  // Close sort menu or card menus on click outside
-  useEffect(() => {
-    const onDown = (e: PointerEvent) => {
-      if (sortMenuRef.current && !sortMenuRef.current.contains(e.target as Node)) {
-        setSortMenuOpen(false);
-      }
-      if (!(e.target as HTMLElement).closest("[data-notebook-menu]")) {
-        setMenuOpenId(null);
-      }
-    };
-    window.addEventListener("pointerdown", onDown);
-    return () => window.removeEventListener("pointerdown", onDown);
   }, []);
 
   // Filtered & sorted notebooks
@@ -154,6 +123,9 @@ export default function DeskHome({
 
     return list;
   }, [notebooks, searchQuery, sortOption]);
+
+  const covers = useMemo(() => notebookCovers(notebooks), [notebooks]);
+  const latest = notebooks.reduce<NotebookCardData | null>((a, b) => (a && a.updatedAt >= b.updatedAt ? a : b), null);
 
   const openCreateModal = () => {
     setNewNotebookName("");
@@ -195,12 +167,6 @@ export default function DeskHome({
   const handleDelete = async (id: string) => {
     await deleteNotebook(id);
     setDeletingId(null);
-    setMenuOpenId(null);
-  };
-
-  const handleExport = async (nb: Notebook) => {
-    setMenuOpenId(null);
-    await exportNotebook(nb).catch(() => undefined);
   };
 
   // An exported notebook opens straight away; a full backup merges in and
@@ -230,446 +196,160 @@ export default function DeskHome({
       .catch(() => setFileNotice("That file could not be read."));
   };
 
-  const formatDate = (ts: number) => {
-    const d = new Date(ts);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  };
-
   return (
-    <main aria-label="Comtus Desktop Home" className="relative min-h-0 flex-1 overflow-y-auto bg-ground">
-      {/* Background ambient lighting */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-[45vh] bg-[radial-gradient(75%_100%_at_50%_0%,rgba(227,176,75,0.06),transparent_80%)]" />
-
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-6 sm:px-10 sm:py-8 lg:px-12">
-        {/* Top Header Row matching Screenshot 1 */}
-        <div className="flex items-center justify-between border-b border-hairline pb-5">
-          <ComtusLogo variant="full" size="sm" />
-
-          <div className="flex items-center gap-2.5">
-            <SettingsButton onClick={onSettings} />
-            {isPro ? (
-              <ProBadge
-                planTier={planTier}
-                onClick={onSettings}
-              />
-            ) : (
-              <ByokBadge onClick={onSettings} />
-            )}
-          </div>
+    <main aria-label="Comtus Desktop Home" className="desk-home shelf-page flex-1 overflow-y-auto">
+      <div className="shelf-desk theme-desk">
+        <div className="shelf-intro shelf-content">
+          <h1>Your study desk</h1>
+          {notebooks.length > 0 && (
+            <div className="shelf-intro-actions">
+              <Button variant="secondary" icon={<FolderOpen size={ICON.lg} aria-hidden="true" />} onClick={pickFile}>
+                Open a file
+              </Button>
+              <Button variant="secondary" icon={<DeviceMobile size={ICON.lg} aria-hidden="true" />} onClick={() => setReceiving(true)}>
+                From another device
+              </Button>
+              <Button variant={notebooks.length > 1 ? "secondary" : "primary"} icon={<Plus size={ICON.lg} aria-hidden="true" />} onClick={openCreateModal}>
+                New notebook
+              </Button>
+            </div>
+          )}
         </div>
+      </div>
+
+      <div className="shelf-content desk-home-body">
+        <input
+          ref={fileRef}
+          type="file"
+          hidden
+          accept=".json,application/json"
+          aria-label="Notebook file"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) void file.text().then(openFileText);
+          }}
+        />
+        {fileNotice && <p role="status" className="shelf-file-note">{fileNotice}</p>}
+        {loadError && (
+          <p role="alert" className="shelf-error">The desk could not read your library. No data was removed.</p>
+        )}
+
+        {notebooks.length === 0 ? (
+          !loadError && <StartHero onCreate={openCreateModal} onOpenFile={pickFile} />
+        ) : (
+          <div className="shelf-board">
+            {latest && notebooks.length > 1 && (
+              <section className="shelf-resume" aria-label="Continue studying">
+                <div className="shelf-resume-copy">
+                  <p>Last opened {timeAgo(latest.updatedAt)}</p>
+                  <h2>{latest.name}</h2>
+                  <p>
+                    <span>{latest.sourceCount} {latest.sourceCount === 1 ? "source" : "sources"}</span>
+                    {examCountdown(latest) && <mark>{examCountdown(latest)}</mark>}
+                  </p>
+                </div>
+                <Button iconEnd={<ArrowRight size={ICON.lg} aria-hidden="true" />} onClick={() => onOpenResume(latest.id)}>
+                  Continue studying
+                </Button>
+              </section>
+            )}
+
+            <div className="shelf-today">
+              <StudyDashboard notebooks={notebooks} onReview={onOpenWork} />
+              <ReviewDueStrip onReview={onOpenWork} />
+            </div>
+
+            <section className="shelf-collection" aria-labelledby="desk-collection-title">
+              <div className="shelf-toolbar">
+                <h2 id="desk-collection-title">Notebooks <span>{notebooks.length}</span></h2>
+                {notebooks.length > 1 && (
+                  <>
+                    <div className="shelf-search">
+                      <MagnifyingGlass size={ICON.lg} aria-hidden="true" />
+                      <Input
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search notebooks"
+                        aria-label="Search notebooks"
+                      />
+                      {searchQuery && (
+                        <IconButton aria-label="Clear search" className="shelf-search-clear" onClick={() => setSearchQuery("")}>
+                          <X size={ICON.md} aria-hidden="true" />
+                        </IconButton>
+                      )}
+                    </div>
+                    <Menu
+                      align="end"
+                      aria-label="Sort notebooks"
+                      trigger={
+                        <Button variant="secondary" iconEnd={<CaretDown size={ICON.sm} weight="bold" aria-hidden="true" />} aria-label={`Sort: ${SORT_LABEL[sortOption]}`}>
+                          {SORT_LABEL[sortOption]}
+                        </Button>
+                      }
+                      items={(Object.keys(SORT_LABEL) as SortOption[]).map((id) => ({
+                        key: id,
+                        label: SORT_LABEL[id],
+                        icon: <Check size={ICON.md} aria-hidden="true" className={sortOption === id ? undefined : "invisible"} />,
+                        onSelect: () => setSortOption(id),
+                      }))}
+                    />
+                    <Segmented
+                      aria-label="View"
+                      value={viewMode}
+                      onChange={setViewMode}
+                      options={[
+                        { value: "grid", label: "Grid", icon: <SquaresFour size={ICON.lg} aria-hidden="true" /> },
+                        { value: "list", label: "List", icon: <ListDashes size={ICON.lg} aria-hidden="true" /> },
+                      ]}
+                    />
+                  </>
+                )}
+              </div>
+
+              {processedNotebooks.length === 0 ? (
+                <Empty
+                  title="No notebooks found"
+                  body="Try another title or clear your search to return to your shelf."
+                  action={<Button variant="secondary" onClick={() => setSearchQuery("")}>Clear search</Button>}
+                />
+              ) : (
+                <ul className="shelf-grid" data-view={viewMode} aria-label="Notebooks">
+                  {processedNotebooks.map((nb) => (
+                    <li key={nb.id}>
+                      <NotebookCard
+                        notebook={nb}
+                        cover={covers.get(nb.id)}
+                        onOpen={onOpenResume}
+                        onRename={(notebook) => {
+                          setRenamingNotebook(notebook);
+                          setRenameDraft(notebook.name);
+                        }}
+                        onExport={(notebook) => void exportNotebook(notebook).catch(() => undefined)}
+                        onSend={setSending}
+                        onDelete={setDeletingId}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        )}
 
         {needsBackup && (
-          <p className="mt-4 text-small text-muted">Your latest work needs a backup. <button type="button" className="underline" onClick={onSettings}>Open settings</button></p>
+          <p className="shelf-file-note">Your latest work needs a backup. <button type="button" className="shelf-start-open" onClick={onSettings}>Open settings</button></p>
         )}
-
-        {/* Filter & view toolbar: one 36px row that wraps by group, never
-            inside a label. */}
-        <div className="mt-6 flex flex-wrap items-center justify-end gap-x-2 gap-y-2.5">
-          <div role="group" aria-label="Show" data-track className="desk-track mr-auto">
-            {(
-              [
-                ["all", "All"],
-                ["my", "My notebooks"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                aria-pressed={activeTab === id}
-                className="px-3.5"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="desk-search relative hidden sm:block">
-              <MagnifyingGlass
-                size={ICON.sm}
-                weight="light"
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-              />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search notebooks…"
-                aria-label="Search notebooks"
-                className={`h-9 w-44 rounded-[var(--radius-control)] border border-hairline bg-surface/50 pl-8 ${searchQuery ? "pr-8" : "pr-3"} text-small text-ink placeholder:text-muted focus:w-56 focus:border-brass/40 focus:bg-surface`}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-[4px] text-muted hover:text-ink"
-                >
-                  <X size={ICON.xs} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
-            <div role="group" aria-label="View" data-track className="desk-track">
-              <button
-                type="button"
-                onClick={() => setViewMode("grid")}
-                aria-pressed={viewMode === "grid"}
-                title="Grid view"
-                aria-label="Grid view"
-                className="w-[1.875rem]"
-              >
-                <SquaresFour size={ICON.md} weight={viewMode === "grid" ? "fill" : "light"} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                aria-pressed={viewMode === "list"}
-                title="List view"
-                aria-label="List view"
-                className="w-[1.875rem]"
-              >
-                <ListDashes size={ICON.md} weight={viewMode === "list" ? "bold" : "light"} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div ref={sortMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setSortMenuOpen((v) => !v)}
-                aria-expanded={sortMenuOpen}
-                aria-label={`Sort: ${SORT_LABEL[sortOption]}`}
-                className="desk-control flex h-9 shrink-0 items-center gap-1.5 px-3 text-small font-medium text-muted"
-              >
-                <span>{SORT_LABEL[sortOption]}</span>
-                <CaretDown size={ICON.xs} weight="bold" aria-hidden="true" className="desk-caret" />
-              </button>
-
-              <AnimatePresence>
-                {sortMenuOpen && (
-                  <motion.div
-                    initial={POPOVER.initial}
-                    animate={POPOVER.animate}
-                    exit={{ ...POPOVER.exit, transition: EXIT }}
-                    transition={SOFT}
-                    className="absolute right-0 top-[calc(100%+6px)] z-50 w-40 overflow-hidden rounded-[var(--radius-control)] border border-hairline bg-surface p-1 shadow-modal"
-                  >
-                    {(Object.keys(SORT_LABEL) as SortOption[]).map((id) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => {
-                          setSortOption(id);
-                          setSortMenuOpen(false);
-                        }}
-                        aria-current={sortOption === id ? "true" : undefined}
-                        className={`flex w-full items-center whitespace-nowrap px-3 py-2 text-left text-small rounded-[var(--radius-control)] transition-colors ${
-                          sortOption === id
-                            ? "bg-brass/10 text-brass font-medium"
-                            : "text-muted hover:bg-ink/[0.04] hover:text-ink"
-                        }`}
-                      >
-                        {SORT_LABEL[id]}
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <input
-              ref={fileRef}
-              type="file"
-              hidden
-              accept=".json,application/json"
-              aria-label="Notebook file"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (file) void file.text().then(openFileText);
-              }}
-            />
-            <button
-              type="button"
-              onClick={pickFile}
-              className="desk-control flex h-9 shrink-0 items-center gap-1.5 px-3.5 text-small text-ink/85"
-            >
-              <FolderOpen size={ICON.md} aria-hidden="true" />
-              <span>Open a file</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setReceiving(true)}
-              className="desk-control flex h-9 shrink-0 items-center gap-1.5 px-3.5 text-small text-ink/85"
-            >
-              <DeviceMobile size={ICON.md} aria-hidden="true" />
-              <span>From another device</span>
-            </button>
-            <button
-              type="button"
-              onClick={openCreateModal}
-              className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] grad-lamp px-4 text-small font-semibold text-ground shadow-sm"
-            >
-              <Plus size={ICON.md} weight="bold" aria-hidden="true" />
-              <span>Create new</span>
-            </button>
-          </div>
-        </div>
-
-        {fileNotice && (
-          <p role="status" className="mt-4 text-small text-muted">
-            {fileNotice}
-          </p>
-        )}
-
-        {!searchQuery.trim() && <StudyDashboard notebooks={notebooks} onReview={onOpenWork} />}
-        <ReviewDueStrip onReview={onOpenWork} />
-
         {needsSetup && (
-          <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-[var(--radius-dialog)] border border-brass/25 bg-brass/[0.05] px-4 py-3.5 sm:flex-row sm:items-center">
-            <p className="text-body leading-relaxed text-muted">
-              <strong className="text-ink">No model connected yet.</strong> A local model keeps
-              every answer on this machine. Hosted Claude is a one-time pass.
+          <aside className="shelf-model-setup" aria-label="Model setup">
+            <Plug size={ICON.xl} aria-hidden="true" />
+            <p>
+              <strong>No model connected yet.</strong>
+              <span>A local model keeps every answer on this machine. Hosted Claude is a one-time pass.</span>
             </p>
-            <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={onSetup} className={btnLamp}>
-                Set up a local model
-              </button>
-              <button
-                type="button"
-                onClick={onSettings}
-                className="desk-control px-3.5 py-2 text-label text-muted"
-              >
-                Connect online
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Section Heading */}
-        <div className="mt-8 mb-5 flex items-baseline justify-between">
-          <h2 className="font-display text-[1.45rem] font-[450] text-ink">
-            Recent notebooks
-          </h2>
-          <span className="text-label tabular-nums text-muted">
-            {processedNotebooks.length} {processedNotebooks.length === 1 ? "notebook" : "notebooks"}
-          </span>
-        </div>
-
-        {loadError && (
-          <div role="alert" className="mb-6 flex items-center gap-2.5 rounded-[var(--radius-dialog)] border border-rust/30 bg-rust/[0.06] px-4 py-3 text-small text-rust">
-            <WarningCircle size={ICON.md} weight="light" />
-            The desk could not read your library. No data was removed.
-          </div>
-        )}
-
-        {/* Grid View Mode */}
-        {notebooks.length === 0 && !loadError ? (
-          <StartHero onCreate={openCreateModal} onOpenFile={pickFile} />
-        ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* 1st Card: + Create new notebook — same family as studio shelf. */}
-            <div className="anim-rise h-full" style={{ ["--d" as string]: staggerDelay(0) }}>
-              <button
-                onClick={openCreateModal}
-                className="card-wake group flex min-h-[175px] h-full w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-dialog)] border border-dashed border-hairline-strong bg-surface/30 p-5 text-center"
-              >
-                <CreateNotebookEmblem />
-                <span className="font-display text-lead font-[450] text-ink/90 group-hover:text-brass">
-                  Create new notebook
-                </span>
-              </button>
-            </div>
-
-            {/* Notebook Cards */}
-            <AnimatePresence>
-              {processedNotebooks.map((nb, i) => {
-                const isMenuOpen = menuOpenId === nb.id;
-
-                return (
-                  <Spotlight
-                    key={nb.id}
-                    className="anim-rise h-full rounded-[var(--radius-dialog)]"
-                    style={{ ["--d" as string]: staggerDelay(i + 1) }}
-                    radius={200}
-                  >
-                    <motion.div
-                      layout
-                      initial={false}
-                      exit={{ opacity: 0 }}
-                      transition={SOFT}
-                      className="card-wake group relative flex min-h-[175px] h-full flex-col justify-between rounded-[var(--radius-dialog)] border border-hairline bg-surface/70 p-5 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1 before:rounded-t-[var(--radius-dialog)] before:bg-gradient-to-r before:from-brass/70 before:via-moon/40 before:to-sage/50"
-                    >
-                      {/* Top Row: Study Glyph & 3-Dot Menu */}
-                      <div className="flex items-start justify-between">
-                        <StudyGlyph name={nb.name} size="md" bare />
-
-                        {/* 3-Dot Context Menu */}
-                        <div className="relative" data-notebook-menu>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setMenuOpenId(isMenuOpen ? null : nb.id);
-                            }}
-                            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] text-muted hover:bg-ink/5 hover:text-ink transition-colors"
-                            aria-label="Notebook options"
-                          >
-                            <DotsThreeVertical size={ICON.lg} weight="bold" />
-                          </button>
-
-                          <AnimatePresence>
-                            {isMenuOpen && (
-                              <motion.div
-                                initial={POPOVER.initial}
-                                animate={POPOVER.animate}
-                                exit={{ ...POPOVER.exit, transition: EXIT }}
-                                transition={SOFT}
-                                className="absolute right-0 top-full z-50 mt-1 w-36 overflow-hidden rounded-[var(--radius-control)] border border-hairline bg-surface p-1 shadow-modal"
-                              >
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setMenuOpenId(null);
-                                    setRenamingNotebook(nb);
-                                    setRenameDraft(nb.name);
-                                  }}
-                                  className="flex w-full items-center gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-left text-small text-ink hover:bg-ink/[0.06]"
-                                >
-                                  <PencilSimple size={ICON.sm} />
-                                  Rename
-                                </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    void handleExport(nb);
-                                  }}
-                                  className="flex w-full items-center gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-left text-small text-ink hover:bg-ink/[0.06]"
-                                >
-                                  <DownloadSimple size={ICON.sm} />
-                                  Export
-                                </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setMenuOpenId(null);
-                                    setSending(nb);
-                                  }}
-                                  className="flex w-full items-center gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-left text-small text-ink hover:bg-ink/[0.06]"
-                                >
-                                  <DeviceMobile size={ICON.sm} />
-                                  Send to device
-                                </button>
-                                <div className="my-1 border-t border-hairline" />
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setDeletingId(nb.id);
-                                  }}
-                                  className="flex w-full items-center gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-left text-small text-rust hover:bg-rust/10"
-                                >
-                                  <Trash size={ICON.sm} />
-                                  Delete
-                                </button>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      </div>
-
-                      {/* Main Title & Open Action */}
-                      <button
-                        onClick={() => onOpenResume(nb.id)}
-                        className="my-3 text-left"
-                      >
-                        <h3 className="line-clamp-2 font-display text-lead font-[450] leading-snug text-ink transition-colors group-hover:text-brass">
-                          {nb.name}
-                        </h3>
-                      </button>
-
-                      {/* Footer Meta Row (Screenshot 1 format: "Oct 6, 2025 · 1 source") */}
-                      <div className="flex items-center text-small text-muted">
-                        <span>{formatDate(nb.updatedAt)}</span>
-                        <span className="mx-1.5 text-muted">·</span>
-                        <span>
-                          {nb.sourceCount} {nb.sourceCount === 1 ? "source" : "sources"}
-                        </span>
-                        {examCountdown(nb) && (
-                          <>
-                            <span aria-hidden="true" className="mx-1.5 text-muted">·</span>
-                            <span className="font-[560] text-brass">{examCountdown(nb)}</span>
-                          </>
-                        )}
-                      </div>
-                    </motion.div>
-                  </Spotlight>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-        ) : (
-          /* List View Mode */
-          <div className="divide-y divide-hairline rounded-[var(--radius-dialog)] border border-hairline bg-surface/50 overflow-hidden">
-            {processedNotebooks.map((nb, i) => {
-              return (
-                <div
-                  key={nb.id}
-                  className="anim-rise group flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-ink/[0.025] transition-colors"
-                  style={{ ["--d" as string]: staggerDelay(i) }}
-                >
-                  <button
-                    onClick={() => onOpenResume(nb.id)}
-                    className="flex min-w-0 flex-1 items-center gap-3.5 text-left"
-                  >
-                    <StudyGlyph name={nb.name} size="sm" bare />
-                    <div className="min-w-0">
-                      <span className="block truncate font-display text-lead font-[450] text-ink group-hover:text-brass">
-                        {nb.name}
-                      </span>
-                    </div>
-                  </button>
-
-                  <div className="flex items-center gap-6 text-small text-muted">
-                    {examCountdown(nb) && (
-                      <span className="font-[560] text-brass">{examCountdown(nb)}</span>
-                    )}
-                    <span className="rounded-[var(--radius-pill)] bg-ink/[0.04] px-2.5 py-0.5 text-small tabular-nums">
-                      {nb.sourceCount} {nb.sourceCount === 1 ? "source" : "sources"}
-                    </span>
-                    <span className="w-28 text-right">{timeAgo(nb.updatedAt)}</span>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => {
-                          setRenamingNotebook(nb);
-                          setRenameDraft(nb.name);
-                        }}
-                        className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] text-muted hover:bg-ink/5 hover:text-ink"
-                        title="Rename"
-                      >
-                        <PencilSimple size={ICON.sm} />
-                      </button>
-                      <button
-                        onClick={() => setDeletingId(nb.id)}
-                        className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] text-muted hover:bg-rust/10 hover:text-rust"
-                        title="Delete"
-                      >
-                        <Trash size={ICON.sm} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-            {processedNotebooks.length === 0 && (
-              <div className="px-6 py-10 text-center text-muted text-small">
-                No notebooks match your search.
-              </div>
-            )}
-          </div>
+            <Button variant="ghost" onClick={onSettings}>Connect online</Button>
+            <Button variant="secondary" onClick={onSetup}>Set up a local model</Button>
+          </aside>
         )}
       </div>
 
@@ -790,68 +470,32 @@ export default function DeskHome({
   );
 }
 
-/** The empty-desk welcome: what a notebook is for, before the first one
-    exists. Mirrors the web shelf's start section in desk clothes. */
+/** An empty desk: the web shelf's first page, with the desktop's own ways in. */
 function StartHero({ onCreate, onOpenFile }: { onCreate: () => void; onOpenFile: () => void }) {
   return (
-    <section
-      aria-labelledby="desk-start-title"
-      className="grid gap-8 rounded-[var(--radius-dialog)] border border-hairline bg-surface/40 p-7 sm:p-9 lg:grid-cols-[1.15fr_1fr] lg:gap-12"
-    >
-      <div>
-        <span className="text-small font-medium text-brass">
-          A notebook of your own
-        </span>
-        <h2 id="desk-start-title" className="mt-3 font-display text-[clamp(1.6rem,3vw,2.2rem)] font-[400] leading-tight text-ink">
-          What are you working on?
-        </h2>
-        <p className="mt-3 max-w-md text-body leading-relaxed text-muted">
-          A course. An exam. A question that will not leave you alone. Give it a notebook, and keep
-          the reading, the questions, and the practice in one place.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={onCreate} className={btnLamp}>
-            <span className="inline-flex items-center gap-2">
-              <Plus size={ICON.md} weight="bold" aria-hidden="true" />
-              New notebook
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenFile}
-            className="desk-control inline-flex items-center gap-2 px-3.5 py-2 text-body text-muted"
-          >
-            <FolderOpen size={ICON.md} aria-hidden="true" />
-            Open a notebook file
-          </button>
-        </div>
-        <p className="mt-4 text-label text-muted">Start with a name. Add the material as you go.</p>
+    <section className="shelf-start" aria-labelledby="desk-start-title">
+      <div className="shelf-start-copy">
+        <h2 id="desk-start-title">What are you studying?</h2>
+        <p>Give each course or exam its own notebook. Name it now and add the material as you go.</p>
+        <Button icon={<Plus size={ICON.lg} aria-hidden="true" />} onClick={onCreate}>New notebook</Button>
       </div>
-      <div className="rounded-[var(--radius-dialog)] border border-hairline bg-ground/60 p-5">
-        <div className="flex items-center gap-2.5 border-b border-hairline-strong pb-3 font-display text-lead text-ink">
-          <BookOpen size={ICON.lg} className="text-brass" aria-hidden="true" />
-          <span>Inside your notebook</span>
-        </div>
-        <ol className="desk-start-steps mt-4 grid gap-4">
-          <li>
-            <h3 className="text-lead font-semibold tracking-[-0.01em] text-ink">Add your sources</h3>
-            <p className="mt-1 text-body leading-relaxed text-muted">
-              Documents, links, or your own notes. Drag them anywhere in the window.
-            </p>
-          </li>
-          <li>
-            <h3 className="text-lead font-semibold tracking-[-0.01em] text-ink">Talk it through</h3>
-            <p className="mt-1 text-body leading-relaxed text-muted">
-              Ask questions and follow answers back to the passage they came from.
-            </p>
-          </li>
-          <li>
-            <h3 className="text-lead font-semibold tracking-[-0.01em] text-ink">Make it stick</h3>
-            <p className="mt-1 text-body leading-relaxed text-muted">
-              Turn the material into quizzes, flashcards, and a study plan.
-            </p>
-          </li>
-        </ol>
+      <ol className="shelf-start-steps" aria-label="How a notebook works">
+        <li>
+          <h3>Add your sources</h3>
+          <p>Documents, links, or your own notes. Drag them anywhere in the window.</p>
+        </li>
+        <li>
+          <h3>Talk it through</h3>
+          <p>Ask questions and follow answers back to the passage they came from.</p>
+        </li>
+        <li>
+          <h3>Make it stick</h3>
+          <p>Turn the material into quizzes, flashcards, and a study plan.</p>
+        </li>
+      </ol>
+      <div className="shelf-start-open-row">
+        <span>Already have a notebook?</span>
+        <button type="button" className="shelf-start-open" onClick={onOpenFile}>Open its file</button>
       </div>
     </section>
   );

@@ -3,8 +3,12 @@ import "@testing-library/jest-dom/vitest";
 import { Link, MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { startOpenRouterOAuth } from "../lib/openrouterAuth";
+import { EXAM_PRESETS } from "../studio/generators/ExamFlow";
+import { STUDY_PLANS } from "../lib/paypal";
+import { SAMPLE_EXAM } from "./AnswerSheet";
 import LandingPage from "./LandingPage";
 import { AboutPage, PrivacyPage } from "./StaticPages";
+import { MOCK_EXAMS } from "./StudyFieldGuide";
 
 vi.mock("../lib/openrouterAuth", () => ({ startOpenRouterOAuth: vi.fn() }));
 
@@ -74,7 +78,7 @@ it("leaves hash navigation to its target instead of resetting public-page scroll
   expect(jump).toHaveFocus();
 });
 
-it("opens immediately and lets a visitor explore a cited answer and practise", () => {
+it("opens immediately, with every way in pointing somewhere real", () => {
   render(<MemoryRouter><LandingPage /></MemoryRouter>);
   expect(screen.getByRole("heading", { level: 1, name: "From reading it to knowing it." })).toBeVisible();
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -86,19 +90,66 @@ it("opens immediately and lets a visitor explore a cited answer and practise", (
   for (const link of within(navigation).getAllByRole("link")) {
     expect(document.querySelector(link.getAttribute("href")!)).not.toBeNull();
   }
-  expect(screen.getByRole("link", { name: "View source, Study notes page 12" })).toHaveAttribute("href", "#sample-source");
-  expect(document.getElementById("sample-source")).toHaveTextContent("Retrieval practice means bringing information to mind without looking at the source.");
-
-  fireEvent.click(screen.getByRole("button", { name: "How can I try this with my own notes?" }));
-  expect(screen.getByText(/Read a short section, put it aside/)).toBeVisible();
-  fireEvent.click(screen.getByRole("radio", { name: "Practise" }));
-  fireEvent.click(screen.getByRole("button", { name: "Read the same paragraph again" }));
-  expect(screen.getByRole("status")).toHaveTextContent("Try again.");
-  fireEvent.click(screen.getByRole("button", { name: "Close your notes and explain the idea" }));
-  expect(screen.getByRole("status")).toHaveTextContent("Exactly.");
 });
 
-it("draws the headline's pen stroke without adding to its name or the reading order", () => {
+it("marks a sample answer at once, shows the line behind it, and keeps the first answer", () => {
+  render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  const sheet = within(screen.getByRole("region", { name: "Sample exam" }));
+  expect(sheet.queryByText("If it is below 60, hold the dose and notify the prescriber.")).toBeNull();
+
+  const wrong = sheet.getByRole("button", { name: "Give half the dose" });
+  fireEvent.click(wrong);
+  expect(sheet.getByRole("status")).toHaveTextContent("Not quite. The answer is B.");
+  expect(sheet.getByText("If it is below 60, hold the dose and notify the prescriber.").tagName).toBe("MARK");
+
+  // The first answer stands, as it does on paper.
+  const right = sheet.getByRole("button", { name: "Hold the dose and tell the prescriber" });
+  fireEvent.click(right);
+  expect(wrong).toHaveAttribute("aria-pressed", "true");
+  expect(right).toHaveAttribute("aria-pressed", "false");
+});
+
+it("scores the sample exam and names what to study again", async () => {
+  render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  const sheet = within(screen.getByRole("region", { name: "Sample exam" }));
+  SAMPLE_EXAM.forEach((item, index) => {
+    // Everything right except the first item.
+    const pick = index === 0 ? item.choices[(item.answer + 1) % 4] : item.choices[item.answer];
+    fireEvent.click(sheet.getByRole("button", { name: pick }));
+    fireEvent.click(sheet.getByRole("button", { name: index === 3 ? "See your score" : "Next item" }));
+  });
+  const score = sheet.getByRole("heading", { name: "3 of 4" });
+  await waitFor(() => expect(score).toHaveFocus());
+  expect(sheet.getAllByRole("listitem")).toHaveLength(1);
+  expect(sheet.getByRole("listitem")).toHaveTextContent(SAMPLE_EXAM[0].topic);
+
+  fireEvent.click(sheet.getByRole("button", { name: "Start over" }));
+  expect(sheet.getByRole("heading", { name: SAMPLE_EXAM[0].stem })).toBeVisible();
+  expect(sheet.getByRole("status")).toBeEmptyDOMElement();
+});
+
+it("moves the highlighter to the passage behind each claim", () => {
+  render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  const page = document.getElementById("sample-source")!;
+  expect(page.querySelectorAll("mark")).toHaveLength(1);
+  expect(page.querySelector("mark")).toHaveTextContent("familiarity can pass for understanding");
+  fireEvent.click(screen.getByRole("button", { name: "Show source 2, Study notes page 12" }));
+  expect(page.querySelectorAll("mark")).toHaveLength(1);
+  expect(page.querySelector("mark")).toHaveTextContent("It shows what you remember");
+});
+
+it("lists the mock exams the desk really has", () => {
+  for (const mock of MOCK_EXAMS) {
+    const preset = EXAM_PRESETS.find((candidate) => candidate.id === mock.id);
+    expect(preset).toMatchObject({
+      name: mock.name,
+      blurb: mock.exam,
+      blueprint: { totalItems: mock.items, minutes: mock.minutes },
+    });
+  }
+});
+
+it("draws the headline's marker without adding to its name or the reading order", () => {
   render(<MemoryRouter><LandingPage /></MemoryRouter>);
   const title = screen.getByRole("heading", { level: 1, name: "From reading it to knowing it." });
   const stroke = title.querySelector("svg");
@@ -127,13 +178,13 @@ it("marks the section being read in the navigation", () => {
     expect(within(navigation).queryByRole("link", { current: "location" })).toBeNull();
 
     enter("model-access", true);
-    expect(within(navigation).getByRole("link", { current: "location" })).toHaveTextContent("Model access");
+    expect(within(navigation).getByRole("link", { current: "location" })).toHaveTextContent("Pricing");
 
     // Where two sections meet, the one being scrolled into wins.
     enter("faq", true);
     expect(within(navigation).getByRole("link", { current: "location" })).toHaveTextContent("Questions");
     enter("faq", false);
-    expect(within(navigation).getByRole("link", { current: "location" })).toHaveTextContent("Model access");
+    expect(within(navigation).getByRole("link", { current: "location" })).toHaveTextContent("Pricing");
     enter("model-access", false);
     expect(within(navigation).queryByRole("link", { current: "location" })).toBeNull();
   } finally {
@@ -164,25 +215,18 @@ it("offers the desktop app with release downloads and the Ollama first step", ()
   expect(section.getByText(/one-time PayPal top-up/)).toBeInTheDocument();
 });
 
-it("leads model access with hosted Claude passes", () => {
+it("shows what every pass costs and links to that pass", () => {
   render(<MemoryRouter><LandingPage /></MemoryRouter>);
   expect(screen.getByRole("heading", { level: 2, name: /Claude when it counts/ })).toBeInTheDocument();
+  for (const plan of STUDY_PLANS) {
+    const row = within(screen.getByRole("heading", { level: 3, name: new RegExp(plan.name) }).closest("li")!);
+    expect(row.getByText(`$${plan.amount}`)).toBeInTheDocument();
+    expect(row.getByText(`first time, then $${Number(plan.regularPrice)}`)).toBeInTheDocument();
+    expect(row.getByRole("link")).toHaveAttribute("href", `/checkout?plan=${plan.id}`);
+  }
   expect(screen.getByRole("link", { name: "See study passes" })).toHaveAttribute("href", "/checkout");
   expect(screen.getByRole("button", { name: "Connect OpenRouter" })).toBeInTheDocument();
   expect(screen.getByText("What does Comtus cost?")).toBeInTheDocument();
-});
-
-it("only animates the sample once the visitor has asked for something", () => {
-  render(<MemoryRouter><LandingPage /></MemoryRouter>);
-  const sample = screen.getByRole("region", { name: "Interactive sample notebook" });
-  expect(sample).toHaveAttribute("data-touched", "false");
-
-  // Choosing the question that is already showing changes nothing, so it must not replay.
-  fireEvent.click(screen.getByRole("button", { name: "Why practise recall instead of rereading?" }));
-  expect(sample).toHaveAttribute("data-touched", "false");
-
-  fireEvent.click(screen.getByRole("button", { name: "How can I try this with my own notes?" }));
-  expect(sample).toHaveAttribute("data-touched", "true");
 });
 
 it("keeps setup optional and makes mobile navigation keyboard accessible", async () => {

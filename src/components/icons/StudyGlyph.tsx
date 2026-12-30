@@ -64,7 +64,7 @@ function GlyphArtwork({ glyph, size }: { glyph: StudyGlyphKey; size: number }) {
             </linearGradient>
           </defs>
           <circle cx="16" cy="16" r="13" stroke="url(#compRing)" strokeWidth="1.75" />
-          <circle cx="16" cy="16" r="10.5" stroke="rgba(227,176,75,0.25)" strokeWidth="0.75" strokeDasharray="1.5 2" />
+          <circle cx="16" cy="16" r="10.5" stroke="color-mix(in srgb, var(--brass) 25%, transparent)" strokeWidth="0.75" strokeDasharray="1.5 2" />
           {/* North needle */}
           <path d="M16 6.5L19.5 15.5H12.5L16 6.5Z" fill="url(#compNeedleN)" />
           {/* South needle */}
@@ -131,10 +131,10 @@ function GlyphArtwork({ glyph, size }: { glyph: StudyGlyphKey; size: number }) {
           <path d="M16 5V27M12 27H20" stroke="url(#gScale)" strokeWidth="1.75" strokeLinecap="round" />
           <path d="M6 9.5H26" stroke="url(#gScale)" strokeWidth="1.75" strokeLinecap="round" />
           {/* Left Pan */}
-          <path d="M6 9.5L3 17M6 9.5L9 17" stroke="rgba(227,176,75,0.7)" strokeWidth="1" />
+          <path d="M6 9.5L3 17M6 9.5L9 17" stroke="color-mix(in srgb, var(--brass) 70%, transparent)" strokeWidth="1" />
           <path d="M2.5 17C2.5 19 4 20.5 6 20.5C8 20.5 9.5 19 9.5 17H2.5Z" fill="url(#gScale)" />
           {/* Right Pan */}
-          <path d="M26 9.5L23 17M26 9.5L29 17" stroke="rgba(227,176,75,0.7)" strokeWidth="1" />
+          <path d="M26 9.5L23 17M26 9.5L29 17" stroke="color-mix(in srgb, var(--brass) 70%, transparent)" strokeWidth="1" />
           <path d="M22.5 17C22.5 19 24 20.5 26 20.5C28 20.5 29.5 19 29.5 17H22.5Z" fill="url(#gScale)" />
         </svg>
       );
@@ -276,8 +276,8 @@ function GlyphArtwork({ glyph, size }: { glyph: StudyGlyphKey; size: number }) {
           <circle cx="16" cy="16" r="12" stroke="url(#gGlobe)" strokeWidth="1.75" />
           <ellipse cx="16" cy="16" rx="6" ry="12" stroke="url(#gGlobe)" strokeWidth="1.25" />
           <path d="M4 16H28" stroke="url(#gGlobe)" strokeWidth="1.25" />
-          <path d="M6 10H26" stroke="rgba(227,176,75,0.4)" strokeWidth="1" />
-          <path d="M6 22H26" stroke="rgba(227,176,75,0.4)" strokeWidth="1" />
+          <path d="M6 10H26" stroke="color-mix(in srgb, var(--brass) 40%, transparent)" strokeWidth="1" />
+          <path d="M6 22H26" stroke="color-mix(in srgb, var(--brass) 40%, transparent)" strokeWidth="1" />
         </svg>
       );
 
@@ -322,7 +322,7 @@ function GlyphArtwork({ glyph, size }: { glyph: StudyGlyphKey; size: number }) {
             strokeWidth="1.75"
             strokeLinejoin="round"
           />
-          <path d="M16 9V24M16 9L11 12V17C11 20.5 13.5 23 16 24" fill="rgba(227,176,75,0.25)" />
+          <path d="M16 9V24M16 9L11 12V17C11 20.5 13.5 23 16 24" fill="color-mix(in srgb, var(--brass) 25%, transparent)" />
         </svg>
       );
 
@@ -447,7 +447,7 @@ export default function StudyGlyph({
 
   return (
     <div
-      className={`inline-flex items-center justify-center shrink-0 select-none bg-gradient-to-b from-brass/[0.14] to-brass/[0.04] border border-brass/25 text-brass shadow-[0_0_12px_rgba(227,176,75,0.08)] ${style.box} ${className}`}
+      className={`inline-flex items-center justify-center shrink-0 select-none bg-gradient-to-b from-brass/[0.14] to-brass/[0.04] border border-brass/25 text-brass ${style.box} ${className}`}
       title={name || resolvedKey}
     >
       <GlyphArtwork glyph={resolvedKey} size={style.icon} />

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, animate, motion, useReducedMotion } from "motion/react";
 import { useSettings } from "../lib/settings";
 
@@ -108,39 +108,6 @@ export function MotionPrefs({ children }: { children: ReactNode }) {
   );
 }
 
-/* ── Spotlight — a lamp of light follows the cursor ────────── */
-
-export function Spotlight({
-  children,
-  className = "",
-  radius = 260,
-  ...rest
-}: {
-  children: ReactNode;
-  className?: string;
-  radius?: number;
-} & HTMLAttributes<HTMLDivElement>) {
-  const ref = useRef<HTMLDivElement>(null);
-  const onMove = (e: MouseEvent) => {
-    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches) return;
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--sx", `${e.clientX - r.left}px`);
-    el.style.setProperty("--sy", `${e.clientY - r.top}px`);
-  };
-  return (
-    <div ref={ref} {...rest} onMouseMove={onMove} className={`spotlight group relative ${className}`}>
-      <div
-        aria-hidden
-        className="spotlight-glow pointer-events-none absolute inset-0 z-0 rounded-[inherit] opacity-0 transition-opacity duration-glow group-hover:opacity-100"
-        style={{ ["--sr" as string]: `${radius}px` }}
-      />
-      <div className="relative z-[1] h-full">{children}</div>
-    </div>
-  );
-}
-
 /* ── Border beam — light orbits the edge of a card ─────────── */
 
 export function BorderBeam({
@@ -148,7 +115,7 @@ export function BorderBeam({
   duration = 7,
   delay = 0,
   reverse = false,
-  colorFrom = "rgba(227,176,75,0.85)",
+  colorFrom = "color-mix(in srgb, var(--brass) 85%, transparent)",
   colorTo = "rgba(127,168,201,0.4)",
 }: {
   size?: number;

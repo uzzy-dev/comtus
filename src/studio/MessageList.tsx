@@ -110,7 +110,6 @@ export default function MessageList({
         {messages.length === 0 && !streaming && (
           <section className={`chat-welcome${sourceCount === 0 ? " chat-welcome-fresh" : ""}`} aria-label="Start studying">
             <p className="chat-welcome-context">
-              <span className="chat-welcome-rule" aria-hidden="true" />
               {sourceCount > 0 ? `${sourceCount} ${sourceCount === 1 ? "source" : "sources"} on your desk` : "A fresh page"}
             </p>
             <h1>{sourceCount > 0 ? "Follow a question." : "Understanding starts here."}</h1>

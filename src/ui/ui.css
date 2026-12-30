@@ -18,7 +18,7 @@
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -51,24 +51,23 @@
 }
 
 .btn-md {
-  min-height: 40px;
-  padding: 0 1.125rem;
+  min-height: 44px;
+  padding: 0 1.375rem;
   font-size: 0.9375rem;
 }
 .btn-sm {
-  min-height: 32px;
-  padding: 0 0.75rem;
-  font-size: 0.8125rem;
+  min-height: 34px;
+  padding: 0 0.9375rem;
+  font-size: var(--text-small);
 }
 
 .btn-primary {
   background: var(--brass);
   color: var(--ground);
-  box-shadow: var(--elev-card);
 }
 .btn-primary:hover:not(:disabled) {
-  box-shadow: var(--elev-lift);
-  transform: translateY(-1px);
+  background: var(--brass-deep);
+  box-shadow: var(--elev-card);
 }
 .btn-primary:active:not(:disabled) {
   background: var(--brass-deep);
@@ -136,7 +135,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   transition:
     transform var(--dur-fast) var(--ease-out),
@@ -214,11 +213,14 @@
   transform: translateY(1px);
 }
 
+/* Deleting is rare, so the control is quiet until it is wanted: rust arrives
+   with the pointer or focus, not on every row at rest. */
 .icon-btn-danger {
   background: transparent;
-  color: var(--rust);
+  color: var(--muted);
 }
-.icon-btn-danger:hover:not(:disabled) {
+.icon-btn-danger:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--rust);
   background: color-mix(in oklab, var(--rust) 12%, transparent);
 }
 .icon-btn-danger:active:not(:disabled) {
@@ -360,21 +362,22 @@
 .segmented {
   display: inline-flex;
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-control);
-  background: var(--surface);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
 }
 .segmented-option {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   border: none;
-  border-radius: calc(var(--radius-control) - 2px);
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--muted);
-  padding: 0.375rem 0.75rem;
-  font-size: 0.8125rem;
+  padding: 0.375rem 0.875rem;
+  font-size: var(--text-small);
+  font-weight: 550;
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease-out),
@@ -389,8 +392,9 @@
 }
 .segmented-option-selected,
 .segmented-option-selected:hover {
-  background: var(--brass);
-  color: var(--ground);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--elev-card);
 }
 
 /* ── Menu ────────────────────────────────────────────────────────────── */
@@ -514,7 +518,7 @@ html[data-motion="full"] .ink-mark path + path {
 
 /* ── Lamp switch ─────────────────────────────────────────────────────────
    The desk lamp turns Lamplight on and off (LampSwitch.tsx). Lit, the glyph
-   is brass on a soft pool of its own light; the head dips toward the page
+   is brass; the head dips toward the page
    under the pointer. The theme change itself is a view transition: light
    spreads out of the lamp into Daylight, and gathers back into it for
    Lamplight. Only the Full budget draws the circle; Minimal keeps the
@@ -531,18 +535,6 @@ html[data-motion="full"] .ink-mark path + path {
 }
 .lamp-switch[aria-pressed="true"] {
   color: var(--brass);
-}
-.lamp-switch-glow {
-  position: absolute;
-  inset: -6px;
-  border-radius: var(--radius-pill);
-  background: radial-gradient(closest-side, var(--glow-warm), transparent);
-  opacity: 0;
-  transition: opacity var(--dur-glow) var(--ease-out);
-  pointer-events: none;
-}
-.lamp-switch[aria-pressed="true"] .lamp-switch-glow {
-  opacity: 1;
 }
 @media (hover: hover) {
   html[data-motion="full"] .lamp-switch:hover svg {
@@ -581,7 +573,7 @@ html[data-motion="full"][data-lamp="gather"]::view-transition-old(root) {
    read; a hairline in Lamplight, where they do not. Never both. */
 .sheet-loose {
   border: 1px solid transparent;
-  border-radius: 2px 8px 8px 2px;
+  border-radius: var(--radius-sheet);
   background: var(--surface);
   box-shadow: var(--elev-card);
   rotate: var(--tilt, 0deg);
@@ -603,7 +595,7 @@ html[data-motion="full"][data-lamp="gather"]::view-transition-old(root) {
 }
 :is(html[data-theme="dark"], .theme-lamplight) .sheet-loose:is(:hover, :focus-visible, :focus-within) {
   border-color: color-mix(in srgb, var(--brass) 55%, transparent);
-  box-shadow: 0 0 24px var(--glow-warm);
+  box-shadow: none;
 }
 
 /* ── Reduced motion (BRAND.md 5) ─────────────────────────────────────── */

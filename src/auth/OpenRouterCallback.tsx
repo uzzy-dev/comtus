@@ -51,10 +51,10 @@ export default function OpenRouterCallback() {
       <div className="w-full max-w-md overflow-hidden rounded-[var(--radius-dialog)] border border-brass/40 bg-ground/80 p-8 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl text-center">
         {status === "connecting" && (
           <div className="space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[var(--radius-dialog)] border border-brass/40 bg-brass/10 shadow-[0_0_24px_rgba(227,176,75,0.2)]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[var(--radius-dialog)] border border-brass/40 bg-brass/10">
               <Sparkle size={ICON.xxxl} className="text-brass animate-spin" />
             </div>
-            <h2 className="font-display text-[1.6rem] font-[450] text-parchment">
+            <h2 className="font-display text-[1.6rem] font-bold text-parchment">
               Connecting Free AI Models…
             </h2>
             <p className="text-small text-faded leading-relaxed">
@@ -68,7 +68,7 @@ export default function OpenRouterCallback() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[var(--radius-dialog)] border border-sage/40 bg-sage/15 shadow-[0_0_24px_rgba(16,185,129,0.2)]">
               <CheckCircle size={ICON.xxxl} className="text-sage" weight="fill" />
             </div>
-            <h2 className="font-display text-[1.6rem] font-[450] text-sage">
+            <h2 className="font-display text-[1.6rem] font-bold text-sage">
               Connected Successfully!
             </h2>
             <p className="text-small text-faded leading-relaxed">
@@ -82,7 +82,7 @@ export default function OpenRouterCallback() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[var(--radius-dialog)] border border-rust/40 bg-rust/15 shadow-[0_0_24px_rgba(239,68,68,0.2)]">
               <Warning size={ICON.xxxl} className="text-rust" weight="fill" />
             </div>
-            <h2 className="font-display text-[1.6rem] font-[450] text-rust">
+            <h2 className="font-display text-[1.6rem] font-bold text-rust">
               Connection Failed
             </h2>
             <p className="text-small text-faded leading-relaxed">

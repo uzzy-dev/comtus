@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { BookOpenText, Books, CaretLeft, ChartBar, ChatCircle, DeviceMobile, DotsThree, DownloadSimple, FileArrowDown, Gear, ListChecks, Notebook, SidebarSimple } from "@phosphor-icons/react";
+import { BookOpenText, Books, CaretLeft, ChartBar, ChatCircle, DeviceMobile, DotsThree, DownloadSimple, FileArrowDown, Gear, ListChecks, Notebook } from "@phosphor-icons/react";
 import type { Generation, Notebook as NotebookRow, Source } from "../lib/types";
 import { useCallSettings, useSettings } from "../lib/settings";
 import { modelLabelFor } from "../lib/llm";
@@ -256,18 +256,6 @@ export default function Workspace({ notebookId }: { notebookId: string }) {
   // the panes read the reservation from this one variable.
   const companionOn = useSettings((s) => s.companion !== false);
 
-  const toggleSources = useCallback(() => {
-    setLayout(panes.sources ? (panes.studio ? "writing" : "focus") : (panes.studio ? "standard" : "reading"));
-  }, [panes.sources, panes.studio, setLayout]);
-
-  const toggleStudio = useCallback(() => {
-    if (readerDocked && panes.studio) {
-      setStudioWhileReading((shown) => !shown);
-      return;
-    }
-    setLayout(panes.studio ? (panes.sources ? "reading" : "focus") : (panes.sources ? "standard" : "writing"));
-  }, [panes.sources, panes.studio, readerDocked, setLayout]);
-
   /** Brings the Sources pane forward and opens one way in (or its menu). */
   const addSources = (kind?: AddSourceKind) => {
     if (mode !== "understand") setMode("understand");
@@ -362,11 +350,8 @@ export default function Workspace({ notebookId }: { notebookId: string }) {
 
         <WorkspaceHeader
           notebook={desk.notebook}
-          panes={{ sources: panes.sources, studio: studioShown }}
           mode={mode}
           onMode={setMode}
-          onToggleSources={toggleSources}
-          onToggleStudio={toggleStudio}
           onRename={(name) => void desk.rename(name)}
           onSettings={openSettings}
         />
@@ -423,7 +408,7 @@ export default function Workspace({ notebookId }: { notebookId: string }) {
                 title="Drag to resize, arrow keys to adjust, double-click to reset"
                 className="group absolute right-0 top-0 bottom-0 z-30 -mr-1.5 flex w-3 cursor-col-resize select-none items-center justify-center transition-colors hover:opacity-100 focus-visible:bg-brass/[0.06] focus-visible:outline-none"
               >
-                <div className="h-8 w-1 rounded-[var(--radius-pill)] bg-hairline/80 shadow-sm transition-all duration-med group-hover:h-14 group-hover:w-1.5 group-hover:bg-brass group-active:h-20 group-active:bg-brass group-focus-visible:h-14 group-focus-visible:w-1.5 group-focus-visible:bg-brass group-focus-visible:shadow-[0_0_14px_rgba(227,176,75,0.42)] group-data-[collapse-ready=true]:h-20 group-data-[collapse-ready=true]:w-1.5 group-data-[collapse-ready=true]:bg-brass" />
+                <div className="h-8 w-1 rounded-[var(--radius-pill)] bg-hairline/80 shadow-sm transition-all duration-med group-hover:h-14 group-hover:w-1.5 group-hover:bg-brass group-active:h-20 group-active:bg-brass group-focus-visible:h-14 group-focus-visible:w-1.5 group-focus-visible:bg-brass group-data-[collapse-ready=true]:h-20 group-data-[collapse-ready=true]:w-1.5 group-data-[collapse-ready=true]:bg-brass" />
                 <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-[var(--radius-pill)] border border-brass/30 bg-raised px-2.5 py-1 text-label tracking-normal text-brass opacity-0 shadow-modal transition-opacity group-data-[collapse-ready=true]:opacity-100">
                   Release to collapse
                 </span>
@@ -495,7 +480,7 @@ export default function Workspace({ notebookId }: { notebookId: string }) {
                 title="Drag to resize, arrow keys to adjust, double-click to reset"
                 className="group absolute left-0 top-0 bottom-0 z-30 -ml-1.5 flex w-3 cursor-col-resize select-none items-center justify-center transition-colors hover:opacity-100 focus-visible:bg-brass/[0.06] focus-visible:outline-none"
               >
-                <div className="h-8 w-1 rounded-[var(--radius-pill)] bg-hairline/80 shadow-sm transition-all duration-med group-hover:h-14 group-hover:w-1.5 group-hover:bg-brass group-active:h-20 group-active:bg-brass group-focus-visible:h-14 group-focus-visible:w-1.5 group-focus-visible:bg-brass group-focus-visible:shadow-[0_0_14px_rgba(227,176,75,0.42)] group-data-[collapse-ready=true]:h-20 group-data-[collapse-ready=true]:w-1.5 group-data-[collapse-ready=true]:bg-brass" />
+                <div className="h-8 w-1 rounded-[var(--radius-pill)] bg-hairline/80 shadow-sm transition-all duration-med group-hover:h-14 group-hover:w-1.5 group-hover:bg-brass group-active:h-20 group-active:bg-brass group-focus-visible:h-14 group-focus-visible:w-1.5 group-focus-visible:bg-brass group-data-[collapse-ready=true]:h-20 group-data-[collapse-ready=true]:w-1.5 group-data-[collapse-ready=true]:bg-brass" />
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-[var(--radius-pill)] border border-brass/30 bg-raised px-2.5 py-1 text-label tracking-normal text-brass opacity-0 shadow-modal transition-opacity group-data-[collapse-ready=true]:opacity-100">
                   Release to collapse
                 </span>
@@ -616,20 +601,14 @@ export default function Workspace({ notebookId }: { notebookId: string }) {
 
 function WorkspaceHeader({
   notebook,
-  panes,
   mode,
   onMode,
-  onToggleSources,
-  onToggleStudio,
   onRename,
   onSettings,
 }: {
   notebook: NotebookRow | null;
-  panes: { sources: boolean; studio: boolean };
   mode: DeskMode;
   onMode: (mode: DeskMode) => void;
-  onToggleSources: () => void;
-  onToggleStudio: () => void;
   onRename: (name: string) => void;
   onSettings: (tab?: SettingsTab) => void;
 }) {
@@ -659,7 +638,7 @@ function WorkspaceHeader({
     <>
       <header
         data-tauri-drag-region={tauri ? true : undefined}
-        className={`desk-header workspace-header relative z-[40] ${macPad ? "workspace-header-mac" : ""}`}
+        className={`desk-header workspace-header theme-desk relative z-[40] ${macPad ? "workspace-header-mac" : ""}`}
       >
         <Link
           to="/studio"
@@ -699,35 +678,6 @@ function WorkspaceHeader({
 
         <div className="no-drag workspace-actions">
           <FocusTimer />
-          <div className="workspace-pane-group" hidden={mode !== "understand"}>
-            <IconButton
-              onClick={onToggleSources}
-              title={panes.sources ? "Retract Sources Sidebar" : "Expand Sources Sidebar"}
-              aria-label="Toggle sources sidebar"
-              aria-pressed={panes.sources}
-              className={`no-drag workspace-pane-toggle ${
-                panes.sources
-                  ? "text-ink bg-ink/[0.05] hover:bg-ink/[0.08]"
-                  : "text-muted hover:bg-ink/5 hover:text-ink"
-              }`}
-            >
-              <SidebarSimple size={ICON.md} weight={panes.sources ? "regular" : "light"} />
-            </IconButton>
-            <IconButton
-              onClick={onToggleStudio}
-              title={panes.studio ? "Retract Studio Sidebar" : "Expand Studio Sidebar"}
-              aria-label="Toggle studio sidebar"
-              aria-pressed={panes.studio}
-              className={`no-drag workspace-pane-toggle ${
-                panes.studio
-                  ? "text-ink bg-ink/[0.05] hover:bg-ink/[0.08]"
-                  : "text-muted hover:bg-ink/5 hover:text-ink"
-              }`}
-            >
-              <SidebarSimple size={ICON.md} weight={panes.studio ? "regular" : "light"} className="scale-x-[-1]" />
-            </IconButton>
-          </div>
-
           <Menu
             align="end"
             aria-label="Notebook actions"

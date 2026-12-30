@@ -4,6 +4,7 @@ import { AssessmentContent, AssessmentGraph } from "../components/AssessmentCont
 import { groupScores, sealScore, submitScore } from "../lib/cloudSlot";
 import { loadPractice, type Practice } from "../lib/sharedPractice";
 import { Button } from "../ui";
+import "./generators/study-feedback.css";
 
 export default function SharedPractice() {
   const { hash } = useLocation();
@@ -90,9 +91,10 @@ function Session({ practice, code, retry }: { practice: Practice; code: string; 
         {item.options ? (
           <div className="space-y-2">
             {item.options.map((option, i) => (
-              <button key={i} type="button" disabled={revealed} className="flex w-full gap-3 rounded-[var(--radius-field)] border border-hairline p-3 text-left enabled:hover:bg-ink/5"
+              <button key={i} type="button" disabled={revealed} data-state={!revealed ? "idle" : i === item.correct ? "answer" : i === picked ? "wrong" : "idle"}
+                className="quiz-option flex w-full items-center gap-3.5 rounded-[var(--radius-control)] border border-hairline px-4 py-3 text-left"
                 onClick={() => { setPicked(i); setRevealed(true); }}>
-                <span className="text-muted">{String.fromCharCode(65 + i)}.</span>
+                <span className="quiz-bubble">{String.fromCharCode(65 + i)}</span>
                 <AssessmentContent inline>{option}</AssessmentContent>
                 {i === picked && <span className="ml-auto text-small">Your choice</span>}
               </button>

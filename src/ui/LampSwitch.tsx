@@ -61,7 +61,6 @@ export function LampSwitch({ className = "" }: { className?: string }) {
       title={lit ? "Switch to Daylight" : "Switch to Lamplight"}
       className={`icon-btn icon-btn-ghost icon-btn-md lamp-switch ${className}`.trim()}
     >
-      <span className="lamp-switch-glow" aria-hidden="true" />
       <Lamp size={ICON.xl} weight={lit ? "fill" : "regular"} aria-hidden="true" />
     </button>
   );

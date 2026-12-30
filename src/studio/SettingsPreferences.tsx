@@ -290,7 +290,7 @@ export default function SettingsPreferences({ footer, onDone }: { footer: ReactN
                     <CardLabel
                       preview={<span className="prefs-lettering" aria-hidden="true">Comtus</span>}
                       name="Classic paper"
-                      note="Set in Literata, like a book"
+                      note="Bold and condensed, easy to scan"
                     />
                   ),
                 },

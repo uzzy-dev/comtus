@@ -111,7 +111,7 @@ const UPPERCASE_CEILING = 1;
 /** 13 remaining uses in TSX sources: 10 persisted generation/notebook title
  *  formats and 3 inline code comments; all visible UI separators have moved
  *  to separate elements, parentheses, or natural prose. */
-const MIDDOT_CEILING = 13;
+const MIDDOT_CEILING = 12;
 
 function count(rel: string, needle: string): number {
   return read(rel).split(needle).length - 1;

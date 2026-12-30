@@ -63,7 +63,7 @@ export default function ComtusLogo({
   if (variant === "mark") {
     return (
       <div
-        className={`flex items-center justify-center rounded-[var(--radius-dialog)] bg-brass/10 border border-brass/25 text-brass shadow-[0_0_16px_rgba(227,176,75,0.2)] ${config.box} ${className}`}
+        className={`flex items-center justify-center rounded-[var(--radius-dialog)] bg-brass/10 border border-brass/25 text-brass ${config.box} ${className}`}
       >
         <ComtusEmblem size={config.icon} breathe={breathe} />
       </div>
@@ -73,14 +73,14 @@ export default function ComtusLogo({
   return (
     <div className={`flex items-center select-none ${config.gap} ${className}`}>
       <div
-        className={`flex items-center justify-center rounded-[var(--radius-dialog)] bg-brass/10 border border-brass/25 text-brass shadow-[0_0_16px_rgba(227,176,75,0.2)] shrink-0 ${config.box}`}
+        className={`flex items-center justify-center rounded-[var(--radius-dialog)] bg-brass/10 border border-brass/25 text-brass shrink-0 ${config.box}`}
       >
         <ComtusEmblem size={config.icon} breathe={breathe} />
       </div>
 
       {/* The same wordmark as the site and the shelf: lowercase, set tight,
           closed by a brass full stop. */}
-      <span className={`font-read font-[620] tracking-[-0.033em] text-ink leading-none ${config.text}`}>
+      <span className={`font-display font-extrabold tracking-[-0.045em] text-ink leading-none ${config.text}`}>
         comtus<span className="text-brass" aria-hidden="true">.</span>
       </span>
     </div>

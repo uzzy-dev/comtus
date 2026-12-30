@@ -1,29 +1,13 @@
 /* ==========================================================================
-   Comtus material layer — parchment, paper-curl and the brass bookmark.
+   Comtus material layer: the sheet, the desk under it, and the place marker.
 
-   BRAND.md 3 names the texture backdrops and BRAND.md 5 names the paper-curl
-   lift. Until this file, none of them existed under src/: the landing carried
-   the identity and every product surface was flat --ground. This is that
-   material, built once, theme-aware, and read from tokens.
-
-   Only what the product actually uses lives here. The sepia dithers and the
-   margin rule were drafted alongside these and cut again on the same pass:
-   nothing consumed them, and an unused class is a promise the next person
-   has to keep. BRAND.md 3 records them as unbuilt.
-
-   No hex literals (src/styles/tokens.test.ts). Noise SVGs carry no fill, so
-   they rasterise black and the tint comes from blend mode + opacity, which
-   is also what lets one asset serve Daylight and Lamplight.
-
-   Nothing here animates. Paper does not move; BRAND.md 5 Tier 1 wants
-   ambient loops at rest, and a study surface that shimmers is a study
-   surface nobody can read on.
+   Clean stock, not parchment. The fibre and mottle textures that used to sit
+   on every surface read as dirt behind small text, so the sheet is now flat
+   and the depth comes from surface steps and one thrown shadow.
+   No hex literals (src/styles/tokens.test.ts). Nothing here animates.
    ========================================================================== */
 
-/* ── 1 · Parchment ─────────────────────────────────────────────────────
-   Fibrous grain over the ground. Daylight multiplies (fibre darkens the
-   sheet); Lamplight screens (dust catches the lamp). The tile is 300px and
-   fractal so the repeat never reads as a checker at full-viewport size. */
+/* ── 1 · Sheet and desk ─────────────────────────────────────────────── */
 
 .bg-paper-parchment {
   position: relative;
@@ -31,73 +15,10 @@
   isolation: isolate;
 }
 
-/* Two layers, because one is not paper. Isotropic noise on its own reads as
-   screen dither at any opacity you can stand. Real stock has a fine tooth
-   AND a slow cloudy mottle from how the pulp settled, so: layer 1 is the
-   tooth (high frequency, isotropic); layer 2 is the mottle, anisotropic at
-   baseFrequency='0.02 0.55' so it streaks along the grain direction the way
-   laid paper does. The mottle is held at rect opacity 0.5 inside the asset,
-   which keeps one CSS opacity in charge of the whole sheet. */
-.bg-paper-parchment::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.55' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.5'/%3E%3C/svg%3E");
-  background-size: 300px 300px, 600px 600px;
-  mix-blend-mode: multiply;
-  opacity: 0.1;
-}
-
-html[data-theme="dark"] .bg-paper-parchment::before {
-  mix-blend-mode: screen;
-  opacity: 0.055;
-}
-
 .bg-desk-surface {
   position: relative;
-  background-color: color-mix(in srgb, var(--leather) 6%, var(--ground));
-  background-image:
-    radial-gradient(
-      120% 95% at 50% 38%,
-      color-mix(in srgb, var(--surface) 45%, transparent) 0%,
-      transparent 58%,
-      color-mix(in srgb, var(--leather) 9%, transparent) 100%
-    );
-  isolation: isolate;
-}
-
-.bg-desk-surface::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='360'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.44' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
-  background-size: 320px 320px, 720px 360px;
-  mix-blend-mode: multiply;
-  opacity: 0.11;
-}
-
-html[data-theme="dark"] .bg-desk-surface {
   background-color: var(--ground);
-  background-image:
-    radial-gradient(
-      68% 56% at 50% 32%,
-      color-mix(in srgb, var(--brass) 9%, transparent) 0%,
-      color-mix(in srgb, var(--leather) 18%, transparent) 54%,
-      transparent 100%
-    );
-}
-
-html[data-theme="dark"] .bg-desk-surface::before {
-  mix-blend-mode: screen;
-  opacity: 0.05;
+  isolation: isolate;
 }
 
 .desk-sheet-frame {
@@ -109,11 +30,7 @@ html[data-theme="dark"] .bg-desk-surface::before {
 
 @media (min-width: 1024px) {
   .desk-sheet-frame {
-    padding: 0 0.625rem 0.5rem;
-  }
-  .desk-sheet {
-    border-top: 0;
-    border-radius: 0 0 6px 6px;
+    padding: 0.625rem;
   }
 }
 
@@ -126,14 +43,7 @@ html[data-theme="dark"] .bg-desk-surface::before {
   overflow: hidden;
   background-color: var(--surface);
   border: 1px solid var(--hairline-strong);
-  border-radius: 8px 8px 4px 4px;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--surface) 65%, var(--brass-pale)),
-    0 2px 0 -1px var(--surface),
-    0 2px 0 0 var(--hairline-strong),
-    0 5px 0 -2px var(--raised),
-    0 5px 0 -1px var(--hairline-strong),
-    var(--elev-card);
+  border-radius: var(--radius-sheet);
 }
 
 .desk-sheet > .bg-paper-parchment {
@@ -160,24 +70,12 @@ html[data-theme="dark"] .bg-desk-surface::before {
 .card-book-press {
   position: relative;
   border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-sheet);
   background-color: var(--surface);
-  box-shadow: var(--elev-card);
   transition:
     transform var(--dur-med) var(--ease-out),
     box-shadow var(--dur-med) var(--ease-out),
     border-color var(--dur-med) var(--ease-out);
-}
-
-/* The top highlight is the cut edge of the sheet catching the lamp. */
-.card-paper-curl::after,
-.card-book-press:not(.card-paper-curl)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 70%, var(--brass-pale));
 }
 
 .card-paper-curl:hover,
@@ -197,39 +95,7 @@ html[data-theme="dark"] .bg-desk-surface::before {
     inset 0 0 0 1px color-mix(in srgb, var(--brass) 14%, transparent);
 }
 
-/* ── 4 · The bookmark ──────────────────────────────────────────────────
-   Compad carries a brass bookmark (BRAND.md 8); so does a row you are
-   about to open. It marks your place in a list the way a ribbon marks a
-   page — absent at rest, so the list reads as quiet ink until you move
-   through it. This replaces the tinted icon tiles, which spent three
-   palette colours on decoration and washed out in Lamplight. */
-
-.rule-bookmark {
-  position: relative;
-}
-
-.rule-bookmark::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 2px;
-  border-start-start-radius: inherit;
-  border-end-start-radius: inherit;
-  background: var(--brass);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform var(--dur-med) var(--ease-out);
-  pointer-events: none;
-}
-
-.rule-bookmark:hover::before,
-.rule-bookmark:focus-visible::before,
-.rule-bookmark[data-active="true"]::before {
-  transform: scaleY(1);
-}
-
-/* ── 5 · Reduced motion (BRAND.md 5, Tier 2) ───────────────────────────
+/* ── 4 · Reduced motion (BRAND.md 5, Tier 2) ───────────────────────────
    Entrances keep a quiet fade; lift and press collapse to zero travel.
    The state change stays visible through border and shadow alone, so the
    row still answers the pointer without moving. */
@@ -244,17 +110,5 @@ html[data-theme="dark"] .bg-desk-surface::before {
   .card-book-press:hover,
   .card-book-press:active {
     transform: none;
-  }
-
-  .rule-bookmark::before {
-    transition: none;
-    transform: scaleY(1);
-    opacity: 0;
-  }
-
-  .rule-bookmark:hover::before,
-  .rule-bookmark:focus-visible::before,
-  .rule-bookmark[data-active="true"]::before {
-    opacity: 1;
   }
 }

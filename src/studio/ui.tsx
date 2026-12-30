@@ -28,6 +28,11 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   );
 }
 
+/** A notebook keeps the cover it was given when it was made, whatever the sort order. */
+export function notebookCovers(notebooks: { id: string; createdAt: number }[]): Map<string, number> {
+  return new Map([...notebooks].sort((a, b) => a.createdAt - b.createdAt).map((nb, i) => [nb.id, (i % 5) + 1]));
+}
+
 export function timeAgo(ts: number): string {
   const s = Math.floor((Date.now() - ts) / 1000);
   if (s < 60) return "just now";

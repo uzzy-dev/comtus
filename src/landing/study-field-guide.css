@@ -1,75 +1,49 @@
-.field-guide { padding-block: 76px 48px; background: var(--surface); color: var(--ink); }
-.field-guide-heading h2 { max-width: 850px; margin: 0; font-family: var(--font-display); font-size: var(--text-landing-section); font-weight: 360; letter-spacing: -.028em; word-spacing: .03em; line-height: 1.16; }
-.field-guide-heading h2 em { font-weight: 400; }
-.field-guide-heading > p:last-child { margin-top: 22px; color: var(--muted); font-size: 15px; line-height: 1.75; }
-.field-guide-body { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 90px; margin-top: 42px; }
-.field-guide-formats { display: grid; gap: 28px; margin: 0; }
-.field-guide-formats > div + div { padding-top: 26px; }
-.field-guide-formats dt { margin-bottom: 12px; font-family: var(--font-display); font-size: 24px; font-weight: 460; letter-spacing: -.018em; line-height: 1.35; }
-.field-guide-formats dd { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
-.field-guide-formats dd > span { display: block; margin-bottom: 6px; color: var(--brass); font-size: 12px; font-weight: 550; }
-.field-guide-figure { margin: 0; padding: 32px 34px 20px; background: var(--ground); }
-.field-guide-card { position: relative; background: var(--surface); box-shadow: var(--elev-card); perspective: 1000px; }
-/* The rest of the deck, squared up loosely behind the sample card. The card's perspective makes it
-   a stacking context, so the spare cards hang off a plain wrapper instead of the card itself. */
-.field-guide-deck { position: relative; isolation: isolate; }
-.field-guide-deck::before, .field-guide-deck::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); box-shadow: var(--elev-card); pointer-events: none; }
-.field-guide-deck::before { transform: rotate(3.2deg) translate(12px, 8px); }
-.field-guide-deck::after { transform: rotate(-2.1deg) translate(-10px, 12px); background: color-mix(in srgb, var(--raised) 45%, var(--surface)); }
-.field-guide-card-index { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 26px; border-bottom: 1px solid var(--hairline); color: var(--muted); font-size: 11px; }
-.field-guide-card-index > :last-child { font-family: var(--font-mono); font-size: 9px; }
-.field-guide-card-turn { display: grid; transform-style: preserve-3d; transition: transform var(--dur-settle) var(--ease-inout); }
-.field-guide-card-turn[data-turned="true"] { transform: rotateY(180deg); }
-.field-guide-card-face { grid-area: 1 / 1; min-width: 0; padding: 28px 30px 26px; background: var(--surface); backface-visibility: hidden; }
-.field-guide-card-answer { transform: rotateY(180deg); }
-.field-guide-card-kicker { color: var(--muted); font-size: 11px; }
-.field-guide-card-face h3 { margin: 25px 0 22px; font-family: var(--font-display); font-size: 34px; font-weight: 440; letter-spacing: -.025em; line-height: 1.18; }
-.field-guide-card-face h3 em { font-weight: 400; }
-.field-guide-card-face > p { font-size: 14px; line-height: 1.8; }
-.field-guide-card > button { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; width: calc(100% - 60px); min-height: 56px; gap: 15px; margin: 0 30px 10px; border-top: 1px solid var(--hairline-strong); color: var(--brass); text-align: left; font-size: 13px; font-weight: 500; cursor: pointer; }
-.field-guide-card > button { transition: color var(--dur-fast), border-color var(--dur-fast); }
-.field-guide-card > button:hover { color: var(--ink); border-top-color: color-mix(in srgb, var(--brass) 50%, var(--hairline-strong)); }
-.field-guide-card > button svg { flex-shrink: 0; transition: transform var(--dur-med) var(--ease-out); }
-/* The arrows start the turn the card is about to make. */
-.landing-home[data-motion="full"] .field-guide-card > button:hover svg { transform: rotate(40deg); }
-.field-guide-figure > figcaption { margin-top: 19px; color: var(--muted); text-align: center; font-size: 11px; }
-.field-guide-next { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-top: 48px; padding-top: 26px; border-top: 1px solid var(--hairline); }
-.field-guide-next > p { font-family: var(--font-read); font-size: 21px; line-height: 1.5; letter-spacing: -.013em; }
-.field-guide-next > a { display: inline-flex; align-items: center; gap: 24px; min-height: 44px; color: var(--brass); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: color-mix(in srgb, var(--brass) 40%, transparent); transition: text-decoration-color var(--dur-fast), text-underline-offset var(--dur-med) var(--ease-out); }
-.field-guide-next > a:is(:hover, :focus-visible) { text-decoration-color: currentColor; text-underline-offset: 8px; }
-.landing-home:not([data-motion="full"]) .field-guide-card-turn { transition: none; }
+/* Practice formats, a card to turn, and the mock exams as one ruled table. */
+.field-guide { padding-block: 128px 136px; background: var(--raised); }
+html[data-theme="dark"] .field-guide { background: var(--surface); }
+.field-guide-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 80px; align-items: center; }
+.field-guide-formats { display: grid; gap: 22px; margin-top: 40px; }
+.field-guide-formats dt { font-size: 1.1875rem; font-weight: 650; }
+.field-guide-formats dd { max-width: 48ch; color: var(--muted); }
 
-@media (max-width: 1100px) {
-  .field-guide-body { gap: 48px; }
-  .field-guide-figure { padding: 24px 22px 18px; }
-  .field-guide-card-face { padding-inline: 24px; }
-  .field-guide-card-face h3 { font-size: 30px; }
-  .field-guide-card-index { padding-inline: 24px; }
-  .field-guide-card > button { width: calc(100% - 48px); margin-inline: 24px; }
+.field-guide-figure { margin: 0; }
+.field-guide-figure figcaption { margin-top: 26px; color: var(--muted); font-size: 15px; text-align: center; }
+/* The rest of the deck is squared up underneath: two more card edges, drawn as shadows. */
+.field-guide-card { --card: var(--ground); display: flex; flex-direction: column; min-height: 420px; margin-right: 14px; padding: 36px; background: var(--card); border: 1px solid var(--hairline-strong); border-radius: 14px; box-shadow: 7px 7px 0 -1px var(--card), 7px 7px 0 0 var(--hairline-strong), 14px 14px 0 -1px var(--card), 14px 14px 0 0 var(--hairline-strong); }
+html[data-theme="light"] .field-guide-card { --card: var(--surface); }
+.field-guide-card-turn { display: grid; flex: 1; }
+.field-guide-card-face { grid-area: 1 / 1; }
+.field-guide-card-face[aria-hidden="true"] { visibility: hidden; }
+.field-guide-card h3 { font-family: var(--font-display); font-size: clamp(2.25rem, 3.6vw, 3.25rem); font-weight: 800; font-stretch: 82%; line-height: 1; letter-spacing: -.018em; }
+.field-guide-card-face p { max-width: 34ch; margin-top: 20px; font-family: var(--font-read); font-size: 1.125rem; line-height: 1.6; }
+.field-guide-card .btn { align-self: start; margin-top: 28px; font-size: 16px; min-height: 48px; }
+
+.field-guide-exams { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 28px 72px; margin-top: 128px; align-items: start; }
+.field-guide-exams-heading h3 { font-family: var(--font-display); font-size: clamp(1.875rem, 3vw, 2.625rem); font-weight: 800; font-stretch: 82%; line-height: 1.02; letter-spacing: -.018em; }
+.field-guide-exams-heading p { max-width: 38ch; margin-top: 18px; color: var(--muted); }
+.field-guide table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+.field-guide thead th { padding-bottom: 12px; border-bottom: 2px solid var(--ink); color: var(--muted); font-size: 15px; font-weight: 500; text-align: left; }
+.field-guide :is(thead th, td):not(:first-child) { text-align: right; padding-left: 28px; }
+/* The rule under each row is drawn by the same progress that brings the row in. */
+.field-guide tbody tr { position: relative; }
+.field-guide tbody tr::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--hairline-strong); transform: scaleX(var(--reveal, 1)); transform-origin: 0 50%; }
+.field-guide tbody th { padding-block: 20px; text-align: left; font-weight: 450; }
+.field-guide tbody th strong { display: block; font-family: var(--font-display); font-size: 1.875rem; font-weight: 800; font-stretch: 84%; line-height: 1.1; letter-spacing: -.025em; }
+.field-guide tbody th span { color: var(--muted); font-size: 16px; }
+.field-guide td { font-family: var(--font-display); font-size: 1.875rem; font-weight: 600; font-stretch: 84%; letter-spacing: -.02em; }
+.field-guide-exams > .landing-text-link { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 960px) {
+  .field-guide { padding-block: 104px; }
+  .field-guide-body, .field-guide-exams { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .field-guide-exams { gap: 28px; margin-top: 88px; }
+  .field-guide-exams > .landing-text-link { grid-column: 1; }
 }
-@media (max-width: 760px) {
-  .field-guide { padding-block: 60px 38px; }
-  .field-guide-heading h2 br { display: none; }
-  .field-guide-body { grid-template-columns: 1fr; gap: 36px; margin-top: 32px; }
-  .field-guide-formats { gap: 22px; }
-  .field-guide-formats > div + div { padding-top: 22px; }
-  .field-guide-figure { padding: 30px; }
-  .field-guide-card { max-width: 400px; margin-inline: auto; }
-  .field-guide-next { flex-direction: column; align-items: start; gap: 12px; margin-top: 32px; padding-top: 26px; }
-}
-@media (max-width: 480px) {
-  .field-guide { padding-block: 52px 32px; }
-  .field-guide-heading > p:last-child { font-size: 14px; }
-  .field-guide-formats dt { font-size: 22px; }
-  .field-guide-figure { padding: 22px 16px 18px; }
-  .field-guide-card-index { padding-inline: 20px; font-size: 10px; }
-  .field-guide-card-face { padding: 24px 22px; }
-  .field-guide-card-face h3 { font-size: 29px; }
-  .field-guide-card-face > p { font-size: 13px; }
-  .field-guide-card > button { width: calc(100% - 44px); margin-inline: 22px; }
-  .field-guide-next > p { font-size: 19px; }
-  .field-guide-next > a { gap: 16px; font-size: 13px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .field-guide *, .field-guide *::before, .field-guide *::after { animation: none !important; transition: none !important; }
+@media (max-width: 640px) {
+  .field-guide { padding-block: 80px; }
+  .field-guide-formats { margin-top: 30px; }
+  .field-guide-card { min-height: 360px; padding: 26px; }
+  .field-guide :is(thead th, td):not(:first-child) { padding-left: 14px; }
+  .field-guide :is(td, tbody th strong) { font-size: 1.5rem; }
+  .field-guide tbody th span { font-size: 15px; line-height: 1.35; display: block; margin-top: 4px; }
 }

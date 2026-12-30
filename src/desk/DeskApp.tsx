@@ -384,7 +384,7 @@ function AppHeader({
     <>
       <header
         data-tauri-drag-region={tauriDrag ? true : undefined}
-        className="desk-header relative z-[40] flex h-[calc(var(--desk-header)+var(--sat))] shrink-0 items-center gap-3 border-b border-hairline bg-ground px-3 pt-[var(--sat)]"
+        className="desk-header theme-desk relative z-[40] flex h-[calc(var(--desk-header)+var(--sat))] shrink-0 items-center gap-3 bg-ground px-3 text-ink pt-[var(--sat)]"
       >
         <button
           type="button"
@@ -403,7 +403,7 @@ function AppHeader({
               defaultValue={notebook.name}
               onBlur={(e) => onRename(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-              className="no-drag w-[min(34ch,34vw)] min-w-0 truncate rounded-[var(--radius-control)] border border-transparent bg-transparent px-1.5 py-0.5 font-display text-body font-[450] text-ink hover:border-hairline focus:border-brass/40"
+              className="no-drag w-[min(34ch,34vw)] min-w-0 truncate rounded-[var(--radius-control)] border border-transparent bg-transparent px-1.5 py-0.5 font-display text-body font-bold text-ink hover:border-hairline focus:border-brass/40"
               aria-label="Notebook name"
             />
           </>

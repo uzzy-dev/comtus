@@ -493,7 +493,7 @@ const visibleSources = sources.filter((source) => source.title.toLocaleLowerCase
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: -DRIFT_X, transition: EXIT }}
                   transition={i < 10 ? { ...SOFT, delay: i * 0.03 } : SOFT}
-                  className="source-index-row group rule-bookmark"
+                  className="source-index-row group"
                   data-selected={isSelected}
                 >
                   <button

@@ -192,7 +192,7 @@ JSON shape:
               onClick={() => setChosen(p)}
               className="w-full rounded-[var(--radius-dialog)] border border-hairline bg-ink/[0.02] p-4 text-left transition-colors hover:border-brass/40 active:scale-[0.99]"
             >
-              <div className="font-display text-[1.05rem] font-[440] text-ink">{p.title}</div>
+              <div className="font-display text-[1.05rem] font-bold text-ink">{p.title}</div>
               <div className="mt-1.5 text-small leading-relaxed text-ink/80">{p.prompt}</div>
               <div className="mt-2 font-read text-small italic leading-relaxed text-muted">{p.guidance}</div>
             </button>
@@ -252,7 +252,7 @@ export function EssayFeedback({ payload }: { payload: EssayReviewPayload }) {
     <div className="space-y-6">
       <div className="rounded-[var(--radius-dialog)] border border-hairline bg-ink/[0.02] p-6 text-center">
         <div className="field-label">{payload.rubricName}</div>
-        <div className="mt-3 font-display text-[2.5rem] font-[420] leading-none text-lamp sm:text-[3rem]">
+        <div className="mt-3 font-display text-[2.5rem] font-bold leading-none text-lamp sm:text-[3rem]">
           {payload.overall}
           <span className="text-[1.2rem] text-muted sm:text-[1.4rem]"> / {payload.overallMax}</span>
         </div>

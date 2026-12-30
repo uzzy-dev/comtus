@@ -5,17 +5,14 @@ import Footer from "./Footer";
 import { usePublicPageEntry } from "./usePublicPageEntry";
 import { usePageMeta } from "../lib/usePageMeta";
 import "./landing.css";
-import { BookOpen, Compass, Envelope, FileText, Shield, Sparkle } from "@phosphor-icons/react";
-import { ICON } from "../ui/iconScale";
 
 interface StaticPageLayoutProps {
   title: string;
   subtitle: string;
-  icon?: typeof Shield;
   children: React.ReactNode;
 }
 
-export function StaticPageLayout({ title, subtitle, icon: Icon = BookOpen, children }: StaticPageLayoutProps) {
+export function StaticPageLayout({ title, subtitle, children }: StaticPageLayoutProps) {
   const titleRef = usePublicPageEntry();
   usePageMeta(`Comtus — ${title}`, subtitle);
 
@@ -25,7 +22,6 @@ export function StaticPageLayout({ title, subtitle, icon: Icon = BookOpen, child
       <Nav />
       <main id="landing-main" className="landing-container landing-document" tabIndex={-1}>
         <div className="landing-document-header">
-          <div className="landing-document-kicker"><Icon size={ICON.xl} weight="duotone" aria-hidden="true" /><span>The Comtus reading room</span></div>
           <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
           <p>{subtitle}</p>
         </div>
@@ -52,7 +48,6 @@ export function AboutPage() {
     <StaticPageLayout
       title="About Comtus"
       subtitle="The story of a thinking study companion, built for the quiet hours of deliberate study."
-      icon={Sparkle}
     >
       <div className="space-y-6">
         <h2>
@@ -92,7 +87,6 @@ export function PrivacyPage() {
     <StaticPageLayout
       title="Privacy Policy"
       subtitle="How Comtus protects your educational materials, notes, and personal data."
-      icon={Shield}
     >
       <div className="space-y-6">
         <h2>
@@ -197,7 +191,6 @@ export function TermsPage() {
     <StaticPageLayout
       title="Terms of Service"
       subtitle="Standard guidelines and educational use terms for Comtus."
-      icon={FileText}
     >
       <div className="space-y-6">
         <p className="text-[13px] text-muted">
@@ -274,7 +267,6 @@ export function ResponsibleAIPage() {
     <StaticPageLayout
       title="Responsible AI & Academic Integrity"
       subtitle="Our pedagogical commitment to supporting learning rather than replacing it."
-      icon={BookOpen}
     >
       <div className="space-y-6">
         <h2>
@@ -311,7 +303,6 @@ export function ContactPage() {
     <StaticPageLayout
       title="Contact & Support"
       subtitle="Reach out to the Comtus engineering and educational team."
-      icon={Envelope}
     >
       <div className="space-y-6">
         <h2>
@@ -341,7 +332,6 @@ export function StudyCompanionPage() {
     <StaticPageLayout
       title="AI Study Companion for Students"
       subtitle="The comprehensive guide to studying smarter with Comtus: Understand, Organize, Practice, and Master."
-      icon={Sparkle}
     >
       <div className="space-y-6">
         <h2>
@@ -400,7 +390,6 @@ export function NotFoundPage() {
     <StaticPageLayout
       title="This page isn’t on the shelf."
       subtitle="The address may be mistyped, or the page has moved. Your notebooks are untouched — they live on this device."
-      icon={Compass}
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <Link to="/studio" className="btn btn-primary btn-md">

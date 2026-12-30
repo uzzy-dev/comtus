@@ -54,7 +54,7 @@
   width: max-content;
   max-width: min(240px, calc(100vw - 32px));
   margin: 0;
-  padding: 8px 12px 9px; border: 1px solid var(--hairline-strong); border-left: 2px solid var(--brass); background: var(--surface); box-shadow: var(--elev-card);
+  padding: 8px 12px 9px; border: 1px solid var(--hairline-strong); background: var(--surface); box-shadow: var(--elev-card);
   border-radius: var(--radius-field);
   color: var(--ink);
   font-family: var(--font-read);

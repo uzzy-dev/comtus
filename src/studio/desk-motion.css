@@ -37,7 +37,7 @@
 @keyframes desk-settle {
   from {
     opacity: 0;
-    transform: translateY(18px) rotate(-1.2deg);
+    transform: translateY(18px);
   }
 }
 @keyframes desk-fade {
@@ -52,12 +52,15 @@ html[data-motion="full"] .shelf-intro h1,
 html[data-motion="full"] .shelf-start-copy h2 {
   animation: desk-typeset 760ms var(--ease-out) 60ms backwards;
 }
-html[data-motion="full"] :is(.shelf-intro .shelf-kicker, .shelf-intro p, .shelf-intro-actions, .shelf-start-copy > :not(h2)) {
+html[data-motion="full"] :is(.shelf-intro-actions, .shelf-start-copy > :not(h2)) {
   animation: desk-rise var(--dur-glow) var(--ease-out) 180ms backwards;
 }
-html[data-motion="full"] .shelf-start-page {
-  transform-origin: 50% 100%;
-  animation: desk-settle 820ms var(--ease-out) 160ms backwards;
+/* Today's papers are laid on the desk one after the other. */
+html[data-motion="full"] :is(.shelf-resume, .shelf-today, .shelf-start) {
+  animation: desk-settle 620ms var(--ease-out) 80ms backwards;
+}
+html[data-motion="full"] .shelf-today {
+  animation-delay: 160ms;
 }
 html[data-motion="full"] .shelf-start-steps > li {
   animation: desk-rise var(--dur-glow) var(--ease-out) backwards;
@@ -68,10 +71,6 @@ html[data-motion="full"] .shelf-start-steps > li {
 
 /* ── A fresh chat page ──────────────────────────────────────────────── */
 
-html[data-motion="full"] .chat-welcome-rule {
-  transform-origin: 0 50%;
-  animation: desk-rule 620ms var(--ease-out) 40ms backwards;
-}
 html[data-motion="full"] .chat-welcome h1 {
   animation: desk-typeset 760ms var(--ease-out) 90ms backwards;
 }
@@ -126,7 +125,9 @@ html[data-motion="full"] .practice-tool.btn:is(:hover, :focus-visible) .practice
 html[data-motion="minimal"] :is(
     .shelf-intro h1,
     .shelf-start-copy h2,
-    .shelf-start-page,
+    .shelf-resume,
+    .shelf-today,
+    .shelf-start,
     .chat-welcome h1,
     .chat-welcome-copy,
     .chat-starters button,

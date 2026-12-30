@@ -4,7 +4,7 @@ import { House, Plus, SidebarSimple, Trash, WarningCircle } from "@phosphor-icon
 import { liveQuery } from "dexie";
 import { db, deleteNotebook } from "../lib/db";
 import type { Notebook } from "../lib/types";
-import { SPRING, Spotlight } from "../studio/fx";
+import { SPRING } from "../studio/fx";
 import { btnGhost, Modal, timeAgo } from "../studio/ui";
 import { useMediaQuery } from "../lib/useMediaQuery";
 import { ICON } from "../ui/iconScale";
@@ -264,15 +264,12 @@ function RailItemWide({
   onRequestDelete: () => void;
 }) {
   return (
-    <Spotlight className="group relative rounded-[var(--radius-control)]" radius={180}>
-      {active && (
-        <span className="pointer-events-none absolute inset-y-[7px] left-0 w-[2px] rounded-[var(--radius-pill)] bg-brass shadow-[0_0_8px_rgba(227,176,75,0.45)]" />
-      )}
+    <div className="group relative">
       <button
         onClick={() => onSelect(notebook.id)}
         aria-current={active ? "page" : undefined}
         className={`relative flex w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-[7px] text-left transition-colors duration-med ${
-          active ? "bg-ink/[0.055]" : "rule-bookmark hover:bg-ink/[0.045]"
+          active ? "bg-ink/[0.07] font-semibold" : "hover:bg-ink/[0.045]"
         }`}
         title={notebook.name}
       >
@@ -293,7 +290,7 @@ function RailItemWide({
       >
         <Trash size={ICON.sm} weight="light" />
       </button>
-    </Spotlight>
+    </div>
   );
 }
 
@@ -317,7 +314,7 @@ function RailItemSlim({
       }`}
     >
       {active && (
-        <span className="pointer-events-none absolute inset-y-[6px] -left-[6px] w-[2px] rounded-[var(--radius-pill)] bg-brass shadow-[0_0_8px_rgba(227,176,75,0.45)]" />
+        <span className="pointer-events-none absolute inset-y-[6px] -left-[6px] w-[2px] rounded-[var(--radius-pill)] bg-brass" />
       )}
       <LetterTile name={notebook.name} />
     </button>

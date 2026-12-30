@@ -124,7 +124,7 @@ Return ONLY the markdown document — no preamble.`,
                 : "border-hairline bg-ink/[0.02] hover:border-hairline-strong"
             }`}
           >
-            <div className="font-display text-[1.02rem] font-[440] text-ink">{a.name}</div>
+            <div className="font-display text-[1.02rem] font-bold text-ink">{a.name}</div>
             <div className="mt-1 text-label leading-snug text-muted">{a.line}</div>
           </button>
         ))}
@@ -394,7 +394,7 @@ JSON shape:
         <div className="overflow-hidden rounded-[var(--radius-dialog)] border border-brass/40 bg-gradient-to-b from-brass/[0.1] to-ground/90 p-5 sm:p-6 space-y-3">
           <div className="flex items-center gap-2">
             <Crown size={ICON.lg} className="text-brass" />
-            <span className="font-display text-[1.2rem] font-[430] text-ink">
+            <span className="font-display text-[1.2rem] font-bold text-ink">
               Anthropic Exclusive Feature
             </span>
           </div>
@@ -538,7 +538,7 @@ export function SlideshowView({ gen }: { gen: Generation }) {
       {/* Top Deck Info & Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hairline pb-3">
         <div>
-          <h3 className="font-display text-[1.25rem] font-[430] text-ink">
+          <h3 className="font-display text-[1.25rem] font-bold text-ink">
             {payload.deckTitle || "Presentation"}
           </h3>
           {payload.deckSubtitle && (
@@ -586,7 +586,7 @@ export function SlideshowView({ gen }: { gen: Generation }) {
             )}
           </div>
 
-          <h2 className="mt-4 font-display text-[1.5rem] sm:text-[1.8rem] font-[430] text-ink leading-snug">
+          <h2 className="mt-4 font-display text-[1.5rem] sm:text-[1.8rem] font-bold text-ink leading-snug">
             {slide.title}
           </h2>
 
