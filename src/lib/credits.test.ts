@@ -21,6 +21,8 @@ describe("hosted credit cost", () => {
   it("treats a combined cache-creation count as a 5-minute write", () => {
     expect(costNano({ cache_creation_input_tokens: 10 }, "claude-opus-5")).toBe(10 * 6250);
     expect(costNano({ cache_creation_input_tokens: 10 }, "claude-opus-5-5")).toBe(10 * 6250);
+    expect(costNano({ cache_creation_input_tokens: 10 }, "claude-opus-5-6")).toBe(10 * 5000);
+    expect(costNano({ cache_creation_input_tokens: 10 }, "gpt-6.3-astra")).toBe(10 * 10000);
   });
 
   it("rejects a model with no rate", () => {
@@ -30,6 +32,8 @@ describe("hosted credit cost", () => {
   it("reserves input chars plus the full output cap", () => {
     expect(reserveNano(8, 2, "claude-sonnet-5")).toBe(2 * 2000 + 2 * 10000);
     expect(reserveNano(8, 2, "claude-sonnet-5-5")).toBe(2 * 2000 + 2 * 10000);
+    expect(reserveNano(8, 2, "claude-sonnet-5-6")).toBe(2 * 2000 + 2 * 10000);
+    expect(reserveNano(8, 2, "gpt-6.3-astra")).toBe(2 * 8000 + 2 * 40000);
   });
 
   it("sells half the sticker price as included usage", () => {
@@ -48,5 +52,17 @@ describe("hosted credit cost", () => {
       return source.slice(start, end).replace(/\r\n/g, "\n");
     };
     expect(table(edge)).toBe(table(client));
+  });
+
+  it("matches the Astra rate row copied into the OpenAI proxy", () => {
+    const edge = readFileSync("api/openai.ts", "utf8");
+    const client = readFileSync("src/lib/credits.ts", "utf8");
+    const row = (source: string) => {
+      const table = source.indexOf("MODEL_RATES");
+      const start = source.indexOf('"gpt-6.3-astra"', table);
+      const end = source.indexOf("}", start);
+      return source.slice(start, end).replace(/\r\n/g, "\n");
+    };
+    expect(row(edge)).toBe(row(client));
   });
 });

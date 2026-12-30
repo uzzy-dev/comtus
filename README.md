@@ -56,7 +56,7 @@ AI can still make mistakes. That is why every answer points back to your source:
 
 | Option | Cost | How |
 |---|---|---|
-| **Smarter Models** (hosted) | One-time top-up | Claude Opus 5.5 and Sonnet 5.5 through Comtus, paid with PayPal. First top-up from $5. No subscription. |
+| **Smarter Models** (hosted) | One-time top-up | Claude Opus 5.6, Sonnet 5.6, and GPT 6.3 Astra through Comtus, paid with PayPal. First top-up from $3. No subscription. |
 | **Your own key** | Your provider's rates | Anthropic, OpenRouter, Groq, DeepSeek, Together, LM Studio, or any OpenAI-compatible endpoint. Keys are stored on your device. |
 | **OpenRouter** | Provider limits apply | Connect OpenRouter in one click. The provider sets which models are available and how much you can use them. |
 | **On your computer** (desktop) | Runs locally | Install [Ollama](https://ollama.com/download). Comtus finds it on first launch and suggests one model to download. Answers then run on your own machine. |
@@ -74,13 +74,13 @@ The desktop apps update themselves. Every release is listed in [comtus-releases]
 <details>
 <summary><b>What does Comtus cost?</b></summary>
 
-The notebook stays on your device and needs no Comtus account. Hosted Claude Opus 5.5 and Sonnet 5.5 are sold as one-time PayPal passes, starting at $5 for a first top-up. You can also connect OpenRouter, your own provider key, or a local desktop model.
+The notebook stays on your device and needs no Comtus account. Hosted Claude Opus 5.6, Sonnet 5.6, and GPT 6.3 Astra are sold as one-time PayPal passes, starting at $3 for a first top-up. You can also connect OpenRouter, your own provider key, or a local desktop model.
 </details>
 
 <details>
 <summary><b>Do I need an account?</b></summary>
 
-Not for Comtus. You can open the desk and build a notebook straight away. To get answers you connect a model: a hosted Claude pass, OpenRouter, your own provider key, or a local desktop model.
+Not for Comtus. You can open the desk and build a notebook straight away. To get answers you connect a model: a hosted study pass, OpenRouter, your own provider key, or a local desktop model.
 </details>
 
 <details>
@@ -119,7 +119,7 @@ pnpm lint
 <summary><b>Stack</b></summary>
 
 - **Vite + React 19 + TypeScript + Tailwind v4**: one codebase for web and desktop.
-- **Models**: `@anthropic-ai/sdk` and `openai` SDKs (bring your own key, browser-direct) or the hosted pass proxy (`api/anthropic.ts`); local Ollama through OpenAI-compatible endpoints.
+- **Models**: `@anthropic-ai/sdk` and `openai` SDKs (bring your own key, browser-direct) or the hosted pass proxies (`api/anthropic.ts`, `api/openai.ts`); local Ollama through OpenAI-compatible endpoints.
 - **Dexie / IndexedDB**: notebooks, sources, chunks and history. Nothing uploads.
 - **Native scroll timelines + Lenis**: landing-page motion, with reduced motion honored.
 - **Tauri v2**: desktop wrapper (`src-tauri/`), auto-update through the updater plugin.

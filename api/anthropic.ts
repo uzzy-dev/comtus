@@ -117,8 +117,11 @@ const ANTHROPIC_ORIGIN = "https://api.anthropic.com";
 const PASS_PREFIX = "comtus-pass-v1.";
 
 /** Only models with a rate row may be invoked. HOSTED_MODELS may narrow this. */
-const ALLOWED_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5", "claude-sonnet-5"]);
+const ALLOWED_MODELS = new Set(["claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5", "claude-sonnet-5"]);
 const MODEL_RATES = {
+  "claude-opus-5-6": { input: 4000, cacheWrite5m: 5000, cacheWrite1h: 8000, cacheRead: 200, output: 20000 },
+  "claude-sonnet-5-6": { input: 2000, cacheWrite5m: 2500, cacheWrite1h: 4000, cacheRead: 200, output: 10000 },
+  "gpt-6.3-astra": { input: 8000, cacheWrite5m: 10000, cacheWrite1h: 20000, cacheRead: 400, output: 40000 },
   "claude-opus-5-5": { input: 5000, cacheWrite5m: 6250, cacheWrite1h: 10000, cacheRead: 500, output: 25000 },
   "claude-sonnet-5-5": { input: 2000, cacheWrite5m: 2500, cacheWrite1h: 4000, cacheRead: 200, output: 10000 },
   "claude-opus-5": { input: 5000, cacheWrite5m: 6250, cacheWrite1h: 10000, cacheRead: 500, output: 25000 },
@@ -416,7 +419,7 @@ export default async function handler(req: Request): Promise<Response> {
 // A campaign is cumulative, with no automatic replenishment. Reserve ten
 // cents permanently before each upstream attempt, even on disconnect. Only
 // plain text is accepted and the server builds the provider payload.
-const TRIAL_MODEL = "claude-sonnet-5-5";
+const TRIAL_MODEL = "claude-sonnet-5-6";
 const TRIAL_OUTPUT = 640;
 const TRIAL_CENTS = 10;
 const TRIAL_BYTES = 32_768;
@@ -660,7 +663,7 @@ async function handleAnthropicProxy(req: Request, origin: string | null): Promis
         return json(
           402,
           {
-            error: "This pass doesn't have enough Claude use left for this reply. Try a shorter request, or top up to continue.",
+            error: "This pass doesn't have enough hosted-model use left for this reply. Try a shorter request, or top up to continue.",
             remaining: Math.max(0, (pass.c ?? 0) - (used - reserved)),
           },
           origin,

@@ -119,7 +119,7 @@ export const SettingsScreen: React.FC = () => {
                 >
                   <Cpu size={14} color={selectedModel === 'opus' ? pixelColors.pxBrass : pixelColors.pxMuted} />
                   <Text style={[styles.modelText, selectedModel === 'opus' && styles.modelTextActive]}>
-                    Claude Opus 5.5
+                    Claude Opus 5.6
                   </Text>
                   <PixelBadge variant="brass" size="sm" label="Default" />
                 </TouchableOpacity>
@@ -133,7 +133,7 @@ export const SettingsScreen: React.FC = () => {
                 >
                   <Cpu size={14} color={selectedModel === 'sonnet' ? pixelColors.pxBrass : pixelColors.pxMuted} />
                   <Text style={[styles.modelText, selectedModel === 'sonnet' && styles.modelTextActive]}>
-                    Claude Sonnet 5.5
+                    Claude Sonnet 5.6
                   </Text>
                 </TouchableOpacity>
               </View>

@@ -213,7 +213,7 @@ it("preserves a completed answer when persistence fails and never sends without 
   await ready();
   fireEvent.change(compact().getByLabelText("Message Compad"), { target: { value: "A careful question" } });
   expect(compact().getByRole("button", { name: "Send message" })).toBeDisabled();
-  expect(compact().getByText("Connect a model to chat.")).toBeInTheDocument();
+  expect(compact().getByText("Get a Claude pass or connect another model.")).toBeInTheDocument();
   expect(streamChat).not.toHaveBeenCalled();
   connection.ready = true;
   scene.rerender(<SharedChat />);

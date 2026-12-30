@@ -128,6 +128,7 @@ export function PrivacyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li><strong>PayPal</strong> — payment processing for Smarter Models passes. PayPal receives your payment details and acts as the data controller for its own services.</li>
           <li><strong>Anthropic</strong> — hosts the Claude models behind paid Smarter Models passes; your prompts and source text are processed by Anthropic under their commercial data terms.</li>
+          <li><strong>OpenAI</strong> — hosts GPT 6.3 Astra when you pick that hosted model; your prompts and source text are processed by OpenAI under their commercial data terms.</li>
           <li><strong>BYOK providers</strong> — with Bring-Your-Own-Key mode (OpenRouter, Groq, Cerebras, Google AI Studio, DeepSeek, Together, Nous, OpenCode Zen, Mistral, or your own custom endpoint), requests go directly to that provider under their privacy terms. For Zen and Mistral, requests relay through our server solely to reach their APIs.</li>
           <li><strong>Vercel</strong> — application hosting, serverless functions, and Vercel Analytics.</li>
           <li><strong>Your model provider, for photos and scans</strong> — only when you agree to have a photo or scanned page read, that image is sent to the model you connected (Anthropic or your BYOK provider above) to transcribe it. Comtus keeps the transcription as the source's text, not the image.</li>
@@ -222,7 +223,7 @@ export function TermsPage() {
           4. Purchases, Delivery & Access Passes
         </h2>
         <p>
-          Smarter Models passes are sold in US dollars and processed by PayPal. When PayPal confirms your payment, your access pass is issued automatically. Passes sold from 13 October 2026 include a fixed allowance of Claude use that never expires. Each reply draws on it according to its length, so longer answers and larger documents use more, and the number of replies a pass covers varies. Passes sold earlier keep the request count they were sold with. A lost pass can be restored with the PayPal order id. Passes are personal credentials: sharing, reselling, or automating access with a pass is prohibited and may lead to suspension of the pass without refund.
+          Smarter Models passes are sold in US dollars and processed by PayPal. When PayPal confirms your payment, your access pass is issued automatically. Passes sold from 13 October 2026 include a fixed allowance of hosted-model use that never expires. Each reply draws on it according to its length, so longer answers and larger documents use more, and the number of replies a pass covers varies. Passes sold earlier keep the request count they were sold with. A lost pass can be restored with the PayPal order id. Passes are personal credentials: sharing, reselling, or automating access with a pass is prohibited and may lead to suspension of the pass without refund.
         </p>
         <p>
           Your first top-up is 50% off the regular price. The discount applies once per PayPal account; every later top-up is charged the regular price. Purchases made before 13 October 2026 do not count as a first top-up, and a refund or dispute does not restore the discount. PayPal may show the regular price first; the final amount is shown for you to review before you confirm payment.

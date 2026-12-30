@@ -47,7 +47,7 @@ vi.mock("./webSearch", async (importOriginal) => {
 const {
   streamChat, generateJSON, generateMarkdown, checkSolution, validateConnection,
   parseJSON, sanitizeCheck, cleanTranscription, numberTextCitations,
-  modelLabelFor, effortLabelFor, friendlyError, isAbort, isAuthError, isHostedPass, MODELS, EFFORTS, COMPAT_PRESETS, keyMismatch,
+  modelLabelFor, effortLabelFor, friendlyError, isAbort, isAuthError, isHostedPass, withHostedRoute, MODELS, EFFORTS, COMPAT_PRESETS, keyMismatch,
 } = await import("./llm");
 
 const openaiMock = await import("openai");
@@ -123,12 +123,27 @@ describe("catalogue & helpers", () => {
     expect(isHostedPass("")).toBe(false);
   });
 
+  it("routes a hosted Astra pass through the OpenAI proxy", () => {
+    expect(withHostedRoute({
+      provider: "anthropic",
+      apiKey: "comtus-pass-v1.abc",
+      baseUrl: "",
+      model: "gpt-6.3-astra",
+      effort: "medium",
+    })).toMatchObject({
+      provider: "openai-compatible",
+      model: "gpt-6.3-astra",
+      baseUrl: expect.stringMatching(/\/api\/openai\/v1$/),
+    });
+  });
+
   it("modelLabelFor gives curated / prettified / alias labels, never mid-word truncations", () => {
     expect(modelLabelFor("anthropic", "openrouter/free")).toBe("Auto");
     expect(modelLabelFor("openai-compatible", "deepseek/deepseek-r1:free")).toBe("Deep thinking");
     expect(modelLabelFor("openai-compatible", "nvidia/nemotron-3.5-lightning:free")).toBe("Fast questions");
-    expect(modelLabelFor("anthropic", "claude-sonnet-5-5")).toBe("Sonnet 5.5");
-    expect(modelLabelFor("anthropic", "claude-opus-5")).toBe("Opus 5.5");
+    expect(modelLabelFor("anthropic", "claude-sonnet-5-6")).toBe("Sonnet 5.6");
+    expect(modelLabelFor("anthropic", "claude-opus-5")).toBe("Opus 5.6");
+    expect(modelLabelFor("anthropic", "gpt-6.3-astra")).toBe("GPT 6.3 Astra");
     // Unknown id → prettified, short enough.
     const label = modelLabelFor("openai-compatible", "some/unknown-model-x-70b");
     expect(label.length).toBeLessThanOrEqual(29);

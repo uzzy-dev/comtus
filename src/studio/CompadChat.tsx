@@ -73,7 +73,7 @@ export default function CompadChat({
           streaming phase={streaming.phase} onCite={onCite} settled
         /> : <p className="compad-progress" role="status">{streaming.phase === "searching" ? "Looking for sources…" : streaming.phase === "thinking" ? "Thinking through your question…" : "Getting your answer ready…"}</p>}</div>}
       </div>
-      {!hasModel && <p className="compad-model-notice">Connect a model to chat. <button type="button" onClick={onOpenSettings}>Choose a model</button></p>}
+      {!hasModel && <p className="compad-model-notice">Get a Claude pass or connect another model. <button type="button" onClick={onOpenSettings}>See study passes</button></p>}
       {error && <p className="compad-error" role="alert">{error}</p>}
       {preparing && <p className="compad-progress" role="status">Preparing your question…</p>}
       <form className="compad-compose" onSubmit={(event) => { event.preventDefault(); stickBottom.current = true; onSend(); }}>

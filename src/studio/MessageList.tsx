@@ -117,7 +117,7 @@ export default function MessageList({
               {sourceCount > 0
                 ? hasModel
                   ? "Find the thread between ideas. Ask about a passage, work through a concept, or see what you remember."
-                  : "Your material is ready. Choose an AI model to ask questions and work through it together."
+                  : "Your material is ready. Get a Claude pass or connect another model to ask questions."
                 : "Bring your reading, notes, and half-formed questions. This is where you work them out."}
             </p>
             {sourceCount > 0 && hasModel ? (
@@ -129,7 +129,7 @@ export default function MessageList({
                 ))}
               </div>
             ) : sourceCount > 0 ? (
-              onOpenSettings && <Button onClick={onOpenSettings}>Choose a model</Button>
+              onOpenSettings && <Button onClick={onOpenSettings}>See study passes</Button>
             ) : (
               onAddSources && (
                 <div className="fresh-sheets" aria-label="Ways to add your first source">

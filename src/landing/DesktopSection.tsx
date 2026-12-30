@@ -98,7 +98,7 @@ export default function DesktopSection() {
 
         <p className="landing-desktop-smarter">
           A local model can stay on this machine. When a chapter calls for more, hosted access to{" "}
-          <strong>Claude Opus 5.5 and Sonnet 5.5</strong> is a one-time PayPal top-up inside the app,
+          <strong>Claude Opus 5.6, Sonnet 5.6, and GPT 6.3 Astra</strong> is a one-time PayPal top-up inside the app,
           under AI{" "}Models, then Smarter{" "}Models.
         </p>
       </div>

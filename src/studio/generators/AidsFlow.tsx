@@ -314,7 +314,7 @@ export function PresentationConfigForm({
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
-  const isAnthropic = cs.provider === "anthropic";
+  const isAnthropic = cs.provider === "anthropic" && cs.model !== "gpt-6.3-astra";
 
   const STYLES = [
     { name: "Lecture Deck", desc: "Comprehensive slide-by-slide concepts & teaching notes" },
@@ -325,7 +325,7 @@ export function PresentationConfigForm({
 
   const generate = async () => {
     if (!isAnthropic) {
-      setError("PPT & Slideshow Maker is exclusively available on Anthropic Claude (Opus 5.5 & Sonnet 5.5).");
+      setError("PPT & Slideshow Maker is exclusively available on hosted Claude (Opus 5.6 & Sonnet 5.6).");
       return;
     }
     setError("");
@@ -399,10 +399,10 @@ JSON shape:
             </span>
           </div>
           <p className="text-small leading-relaxed text-muted">
-            The <strong>PPT & Slideshow Maker</strong> requires the deep architectural synthesis and structured reasoning of <strong>Claude Opus 5.5 & Sonnet 5.5</strong> to produce production-grade slide decks and speaker scripts.
+            The <strong>PPT & Slideshow Maker</strong> requires the deep architectural synthesis and structured reasoning of <strong>Claude Opus 5.6 & Sonnet 5.6</strong> to produce production-grade slide decks and speaker scripts.
           </p>
           <div className="rounded-[var(--radius-dialog)] border border-hairline bg-ground/70 p-3 text-small text-brass flex items-center justify-between">
-            <span>Available with a Study Pass or Anthropic API key. First top-up from $5.</span>
+            <span>Available with a Study Pass or Anthropic API key. First top-up from $3.</span>
             {onOpenSettings && (
               <button
                 onClick={onOpenSettings}
@@ -424,7 +424,7 @@ JSON shape:
     <div className="space-y-5">
       <div className="flex items-center gap-2 text-label text-brass">
         <Crown size={ICON.sm} className="text-brass" />
-        <span>Powered by Claude Opus 5.5 & Sonnet 5.5</span>
+        <span>Powered by Claude Opus 5.6 & Sonnet 5.6</span>
       </div>
 
       <div>

@@ -266,7 +266,7 @@ export default function PayPalCheckout({
       )}
       {!approved && (
         <p className="text-small leading-relaxed text-muted">
-          PayPal may show ${plan.regularPrice} first. If this is your first top-up, the 50% discount is applied on the next step, before you confirm payment.
+          First top-up is ${plan.price}. PayPal may show ${plan.regularPrice} first; the 50% discount is applied on the next step, before you confirm payment.
         </p>
       )}
       <div ref={containerRef} className={`min-h-[38px] w-full ${approved ? "hidden" : ""}`} />

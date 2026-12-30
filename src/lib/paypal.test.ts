@@ -31,7 +31,7 @@ describe("decodePassInfo", () => {
 });
 
 describe("passSummary", () => {
-  it.each([[2_500_000_000, "sprint"], [10_000_000_000, "scholar"], [30_000_000_000, "mastery"], [3_495_000_000, "scholar"], [7_495_000_000, "mastery"]] as const)(
+  it.each([[1_500_000_000, "sprint"], [5_000_000_000, "scholar"], [12_500_000_000, "mastery"], [2_500_000_000, "sprint"], [10_000_000_000, "scholar"], [30_000_000_000, "mastery"], [3_495_000_000, "scholar"], [7_495_000_000, "mastery"]] as const)(
     "recognizes current and historical pass budgets",
     (budgetNano, tier) => expect(planTierForPass({ kind: "credits", budgetNano, expiresAtMs: 0 })).toBe(tier),
   );

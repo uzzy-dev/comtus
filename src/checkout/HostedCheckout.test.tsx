@@ -31,7 +31,7 @@ describe("HostedCheckout", () => {
     for (const name of ["Sprint Pass", "Scholar Pass", "Mastery Pass"]) {
       expect(screen.getByRole("button", { name: new RegExp(name) })).toBeInTheDocument();
     }
-    for (const [first, regular] of [["5.00", "10.00"], ["20.00", "40.00"], ["60.00", "120.00"]]) {
+    for (const [first, regular] of [["3.00", "6.00"], ["10.00", "20.00"], ["25.00", "50.00"]]) {
       expect(screen.getByText(`$${first} first top-up, then $${regular}`)).toBeInTheDocument();
     }
     expect(screen.getByText(/The pass never expires\. One-time payment, no automatic renewal/)).toBeInTheDocument();

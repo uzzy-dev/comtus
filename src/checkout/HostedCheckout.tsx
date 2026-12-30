@@ -19,7 +19,7 @@ export default function HostedCheckout() {
   const [copied, setCopied] = useState(false);
   usePageMeta(
     "Smarter Models checkout — Comtus",
-    "Top up hosted Claude Opus 5.5 and Sonnet 5.5 access with a one-time PayPal pass.",
+    "Top up hosted Claude 5.6 and GPT 6.3 Astra access with a one-time PayPal pass.",
   );
   useEffect(() => {
     trackEvent("checkout_opened", { plan: requested?.id ?? "scholar" });

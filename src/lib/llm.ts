@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import type { AnthropicModelId, Citation, Effort, ProviderId, SolutionCheck, SolutionVerdict, WebSearchMeta } from "./types";
+import { normalizeHostedModel, type AnthropicModelId, type Citation, type Effort, type ProviderId, type SolutionCheck, type SolutionVerdict, type WebSearchMeta } from "./types";
 import { groundContext, type GroundingDoc } from "./retrieval";
 import { buildSearchQuery, searchWeb } from "./webSearch";
 import { webSearchGroundingClause, webSearchUserReminder } from "./webSearchPrompt";
@@ -27,20 +27,33 @@ export const MODELS: {
   badge: string;
 }[] = [
   {
-    id: "claude-opus-5-5",
-    label: "Opus 5.5",
-    note: "Deepest thinking · best for hard exams",
+    id: "claude-opus-5-6",
+    label: "Opus 5.6",
+    note: "Deepest Claude thinking · best for hard exams",
     ctx: "1M ctx",
     badge: "Deepest",
   },
   {
-    id: "claude-sonnet-5-5",
-    label: "Sonnet 5.5",
+    id: "claude-sonnet-5-6",
+    label: "Sonnet 5.6",
     note: "Quick replies · everyday study",
     ctx: "1M ctx",
     badge: "Fast",
   },
+  {
+    id: "gpt-6.3-astra",
+    label: "GPT 6.3 Astra",
+    note: "OpenAI flagship · hardest topics",
+    ctx: "1M ctx",
+    badge: "Flagship",
+  },
 ];
+
+export function hostedModelTitle(id: string): string {
+  const model = MODELS.find((entry) => entry.id === normalizeHostedModel(id) || entry.id === id);
+  if (!model) return id;
+  return model.id === "gpt-6.3-astra" ? model.label : `Claude ${model.label}`;
+}
 
 export interface EffortOption {
   id: Effort;
@@ -182,6 +195,20 @@ export function isHostedPass(apiKey: string): boolean {
   return apiKey.trim().startsWith("comtus-pass-");
 }
 
+export function isHostedAstra(cs: Pick<CallSettings, "apiKey" | "model">): boolean {
+  return isHostedPass(cs.apiKey) && cs.model === "gpt-6.3-astra";
+}
+
+/** Hosted Astra rides the OpenAI-compatible path against our pass proxy. */
+export function withHostedRoute<T extends CallSettings>(cs: T): T {
+  if (!isHostedAstra(cs)) return cs;
+  return {
+    ...cs,
+    provider: "openai-compatible",
+    baseUrl: `${API_ORIGIN}/api/openai/v1`,
+  };
+}
+
 /** Hosted passes clamp xhigh so one reply cannot reserve the whole budget. */
 function callEffort(apiKey: string, effort: Effort): Effort {
   return isHostedPass(apiKey) && effort === "xhigh" ? "high" : effort;
@@ -206,8 +233,9 @@ export function modelLabelFor(_provider: ProviderId, model: string): string {
   const short = (model.split("/").pop() ?? model).replace(/:free$/i, "");
   const curated = MODELS.find((m) => m.id === model || m.id === short);
   if (curated) return curated.label;
-  if (short === "claude-opus-5") return "Opus 5.5";
-  if (short === "claude-sonnet-5") return "Sonnet 5.5";
+  if (short === "claude-opus-5" || short === "claude-opus-5-5") return "Opus 5.6";
+  if (short === "claude-sonnet-5" || short === "claude-sonnet-5-5") return "Sonnet 5.6";
+  if (short === "gpt-6.3-astra") return "GPT 6.3 Astra";
   const versioned = short.replace(/(?<=\b\d)-(?=\d\b)/g, ".");
   const tokens = versioned.split(/[-_]+/).filter(Boolean);
   if (tokens.length === 0) return model;
@@ -441,6 +469,7 @@ async function askTrial(args: StreamChatArgs): Promise<ChatReply> {
 
 export async function streamChat(args: StreamChatArgs): Promise<ChatReply> {
   if (args.trial) return askTrial(args);
+  args = { ...args, ...withHostedRoute(args) };
   const { docs: groundedDocs, mode } = await groundContext(args.notebookId, args.question, args.sourceIds);
   let docs = groundedDocs;
 
@@ -589,15 +618,26 @@ async function streamCompatible(
 
   // Some endpoints reject optional params (reasoning_effort, max_tokens).
   // Fall back through progressively plainer request shapes.
-  const base = {
-    model: args.model,
-    messages,
-    stream: true as const,
-    max_tokens: 32000,
-    ...(args.reasoning
-      ? { reasoning_effort: args.effort === "xhigh" ? ("high" as const) : args.effort }
-      : {}),
-  };
+  const hostedAstra = isHostedAstra(args);
+  const effort = callEffort(args.apiKey, args.effort);
+  const base = hostedAstra
+    ? {
+        model: args.model,
+        messages,
+        stream: true as const,
+        max_completion_tokens: 16000,
+        reasoning_effort: effort === "xhigh" ? ("high" as const) : effort,
+        stream_options: { include_usage: true },
+      }
+    : {
+        model: args.model,
+        messages,
+        stream: true as const,
+        max_tokens: 32000,
+        ...(args.reasoning
+          ? { reasoning_effort: args.effort === "xhigh" ? ("high" as const) : args.effort }
+          : {}),
+      };
   let stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>;
   try {
     stream = await client.chat.completions.create(base as StreamingBody, {
@@ -613,9 +653,10 @@ async function streamCompatible(
         signal: args.signal,
       });
     } else if (/max_completion_tokens/i.test(msg)) {
-      const { max_tokens: _mt, ...rest } = base;
+      const rest = { ...base } as Record<string, unknown>;
+      delete rest.max_tokens;
       stream = await client.chat.completions.create(
-        { ...rest, max_completion_tokens: 32000 } as unknown as StreamingBody,
+        { ...rest, max_completion_tokens: hostedAstra ? 16000 : 32000 } as unknown as StreamingBody,
         { signal: args.signal },
       );
     } else {
@@ -735,6 +776,7 @@ const JSON_ASK = `\n\nRespond with ONLY the raw JSON value matching the requeste
  *  failures, never on API errors (a 401 doesn't get better by asking
  *  again, and a 429 doesn't need company). */
 export async function generateJSON<T>(args: GenerateArgs): Promise<T> {
+  args = { ...args, ...withHostedRoute(args) };
   const askRaw = async (nag: boolean): Promise<string> => {
     const prompt = args.user + (nag ? JSON_NAG : JSON_ASK);
     if (args.provider === "anthropic") {
@@ -780,12 +822,21 @@ async function createCompatNonStream(
 ): Promise<string> {
   const client = getCompat(cs);
   type NonStreamingBody = OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming;
-  const base = {
-    model: cs.model,
-    messages,
-    max_tokens: 32000,
-    reasoning_effort: cs.effort === "xhigh" ? ("high" as const) : cs.effort,
-  };
+  const hostedAstra = isHostedAstra(cs);
+  const effort = callEffort(cs.apiKey, cs.effort);
+  const base = hostedAstra
+    ? {
+        model: cs.model,
+        messages,
+        max_completion_tokens: 16000,
+        reasoning_effort: effort === "xhigh" ? ("high" as const) : effort,
+      }
+    : {
+        model: cs.model,
+        messages,
+        max_tokens: 32000,
+        reasoning_effort: cs.effort === "xhigh" ? ("high" as const) : cs.effort,
+      };
   let text = "";
   try {
     const res = await client.chat.completions.create(base as NonStreamingBody, { signal });
@@ -799,9 +850,10 @@ async function createCompatNonStream(
       const res = await client.chat.completions.create(rest as NonStreamingBody, { signal });
       text = res.choices?.[0]?.message?.content ?? "";
     } else if (/max_completion_tokens/i.test(msg)) {
-      const { max_tokens: _mt, ...rest } = base;
+      const rest = { ...base } as Record<string, unknown>;
+      delete rest.max_tokens;
       const res = await client.chat.completions.create(
-        { ...rest, max_completion_tokens: 32000 } as unknown as NonStreamingBody,
+        { ...rest, max_completion_tokens: hostedAstra ? 16000 : 32000 } as unknown as NonStreamingBody,
         { signal },
       );
       text = res.choices?.[0]?.message?.content ?? "";
@@ -834,6 +886,7 @@ export function parseJSON<T>(raw: string): T {
 /* ── Markdown document generation (study aids, essay feedback) ── */
 
 export async function generateMarkdown(args: GenerateArgs): Promise<string> {
+  args = { ...args, ...withHostedRoute(args) };
   if (args.provider === "anthropic") {
     const response = await getAnthropic(args).messages.create(
       {
@@ -930,6 +983,7 @@ async function visionText(
   maxTokens: number,
   signal?: AbortSignal,
 ): Promise<string> {
+  cs = withHostedRoute(cs);
   try {
     if (cs.provider === "anthropic") {
       const data = image.dataUrl.slice(image.dataUrl.indexOf(",") + 1);
@@ -1035,12 +1089,20 @@ export async function transcribeImage(args: TranscribeArgs): Promise<string> {
 export async function validateConnection(
   cs: CallSettings,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  cs = withHostedRoute(cs);
   try {
     if (cs.provider === "anthropic") {
       const client = getAnthropic(cs);
       await client.messages.create({
-        model: cs.model || "claude-sonnet-5-5",
+        model: cs.model || "claude-sonnet-5-6",
         max_tokens: 4,
+        messages: [{ role: "user", content: "ping" }],
+      });
+    } else if (isHostedAstra(cs)) {
+      await getCompat(cs).chat.completions.create({
+        model: cs.model,
+        max_completion_tokens: 16,
+        reasoning_effort: "low",
         messages: [{ role: "user", content: "ping" }],
       });
     } else {

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
-import type { AnthropicModelId, Effort, ProviderId, StoredKey } from "./types";
+import { normalizeHostedModel, type AnthropicModelId, type Effort, type ProviderId, type StoredKey } from "./types";
 import {
   DEFAULT_LEADING,
   DEFAULT_READING,
@@ -170,20 +170,13 @@ export function migrateSettings(persisted: unknown, version: number): Partial<Se
     leading: isReadingLeading(old.leading) ? old.leading : DEFAULT_LEADING,
     sendKey: old.sendKey === "mod-enter" ? "mod-enter" : "enter",
     lastBackupAt: old.lastBackupAt ?? 0,
-    ...(old.anthropicModel
-      ? {
-          anthropicModel:
-            old.anthropicModel === "claude-sonnet-5" || old.anthropicModel === "claude-sonnet-5-5"
-              ? "claude-sonnet-5-5"
-              : "claude-opus-5-5",
-        }
-      : {}),
+    ...(old.anthropicModel ? { anthropicModel: normalizeHostedModel(String(old.anthropicModel)) } : {}),
   };
   if (version < 2) {
     return {
       ...base,
       anthropicKey: apiKey ?? "",
-      anthropicModel: model === "claude-sonnet-5" || model === "claude-sonnet-5-5" ? "claude-sonnet-5-5" : "claude-opus-5-5",
+      anthropicModel: normalizeHostedModel(model),
     };
   }
   return base;
@@ -196,7 +189,7 @@ export const useSettings = create<SettingsState>()(
       provider: "openai-compatible",
       anthropicKey: "",
       anthropicBaseUrl: "",
-      anthropicModel: "claude-opus-5-5",
+      anthropicModel: "claude-sonnet-5-6",
       compatKey: "",
       compatBaseUrl: "https://openrouter.ai/api/v1",
       compatModel: "openrouter/free",
@@ -301,7 +294,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "comtus-settings",
-      version: 17,
+      version: 18,
       migrate: migrateSettings,
     },
   ),
@@ -319,7 +312,7 @@ export function useCallSettings(): CallSettings {
           provider: "anthropic" as const,
           apiKey: s.anthropicKey,
           baseUrl: s.anthropicBaseUrl,
-          model: s.anthropicModel === "claude-sonnet-5" ? "claude-sonnet-5-5" : s.anthropicModel === "claude-opus-5" ? "claude-opus-5-5" : s.anthropicModel,
+          model: normalizeHostedModel(s.anthropicModel),
           effort: s.effort,
         };
       }

@@ -96,9 +96,9 @@ export function FlowForm({
   const shared = { notebookId, sourceIds, onDone, onCancel };
   switch (flow) {
     case "teach":
-      return <TeachBack notebookId={notebookId} sourceIds={sourceIds} onCancel={onCancel} />;
+      return <TeachBack notebookId={notebookId} sourceIds={sourceIds} onCancel={onCancel} onOpenSettings={onOpenSettings} />;
     case "quiz":
-      return <QuizConfigForm {...shared} defaultScope={quizScope} focus={focus} />;
+      return <QuizConfigForm {...shared} defaultScope={quizScope} focus={focus} onOpenSettings={onOpenSettings} />;
     case "exam":
       return <ExamConfigForm {...shared} />;
     case "essay":

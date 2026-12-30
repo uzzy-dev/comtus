@@ -377,7 +377,7 @@ export default function ChatPane({
       if (!question || !notebook || requestRef.current) return;
       if (!sessionReady) { setError("Your conversation is still opening. Try again in a moment."); return; }
       if (!hasKey() && !trial) {
-        const text = "Choose a model or add your API key in AI Models to chat.";
+        const text = "Get a Claude pass or connect another model in AI Models to chat.";
         setError(text);
         setModelError(text);
         return;

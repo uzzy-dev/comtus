@@ -28,7 +28,7 @@ it("offers source import before source-based starters, and opens a grounded star
   expect(onSend).toHaveBeenCalledWith("Summarize the key ideas across my sources");
   rerender(<MessageList {...props} sourceCount={2} hasModel={false} />);
   expect(screen.queryByRole("button", { name: "Find the key ideas" })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Choose a model" }));
+  fireEvent.click(screen.getByRole("button", { name: "See study passes" }));
   expect(onOpenSettings).toHaveBeenCalledOnce();
 });
 

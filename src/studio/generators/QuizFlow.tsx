@@ -35,6 +35,7 @@ export function QuizConfigForm({
   focus,
   onDone,
   onCancel,
+  onOpenSettings,
 }: {
   notebookId: string;
   sourceIds?: string[];
@@ -42,6 +43,7 @@ export function QuizConfigForm({
   focus?: Focus;
   onDone: (gen: Generation) => void;
   onCancel: () => void;
+  onOpenSettings?: () => void;
 }) {
   const cs = useCallSettings();
   const connected = useSettings((s) => s.hasKey());
@@ -177,7 +179,19 @@ Constraints: MCQ always has exactly 4 options; truefalse has options ["True","Fa
           className={inputCls}
         />
       </Field>
-      {!connected && <p className="text-small text-muted">Connect a model in AI Models before generating a quiz.</p>}
+      {!connected && (
+        <p className="text-small text-muted">
+          Get a Claude pass or connect another model before generating a quiz.
+          {onOpenSettings && (
+            <>
+              {" "}
+              <button type="button" className="text-brass underline underline-offset-2" onClick={onOpenSettings}>
+                See study passes
+              </button>
+            </>
+          )}
+        </p>
+      )}
       {status && <LampPulse label={status} />}
       {error && <ErrorNote>{error}</ErrorNote>}
       <div className="flex justify-end gap-3">

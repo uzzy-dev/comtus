@@ -1,8 +1,9 @@
 # Hosted Smarter Models — Ops Runbook
 
-How the paid Claude tier works now, and what you (the operator) must keep
+How the paid Smarter Models tier works now, and what you (the operator) must keep
 healthy. Fulfillment is **automatic**: the buyer's pass is issued at capture
-time, no manual step.
+time, no manual step. Hosted models are Claude Opus 5.6, Claude Sonnet 5.6, and
+GPT 6.3 Astra.
 
 ## Architecture
 
@@ -16,18 +17,18 @@ Browser ──▶ /api/paypal/capture-order
               ├─ captures server-side
               ├─ captures with PayPal-Request-Id comtus-capture-<orderId> (retry-safe)
               └─ mints deterministic comtus-pass-v1 token (idempotent per order)
-Browser (pass token only) ──▶ /api/anthropic (Vercel Edge)
+Browser (pass token only) ──▶ /api/anthropic (Vercel Edge) for Claude
+                           └▶ /api/openai (Vercel Edge) for GPT 6.3 Astra
                                 ├─ verify HMAC signature + expiry
                                 ├─ per-pass + per-IP quotas via Upstash (fail closed)
-                                ├─ only POST /v1/messages, allowlisted models,
-                                │   max_tokens clamped, 8 MB body cap
-                                ├─ forwards with ANTHROPIC_HOSTED_KEY ──▶ api.anthropic.com
+                                ├─ allowlisted models, output clamped, 8 MB body cap
+                                ├─ forwards with ANTHROPIC_HOSTED_KEY or OPENAI_HOSTED_KEY
                                 │     ◀── SSE stream passthrough ──
                                 └─ non-2xx or unreachable upstream → the request is
-                                   refunded to the pass (DECR); Anthropic doesn't bill it
+                                   refunded to the pass (DECR); the provider doesn't bill it
 ```
 
-- The Anthropic key exists **only** as a Vercel env var. Nothing in the
+- The Anthropic and OpenAI keys exist **only** as Vercel env vars. Nothing in the
   client bundle, nothing in git.
 - Pass tokens are `comtus-pass-v1.<payload>.<hmac>`. A version-2 payload
   carries an included usage budget (`c`, nano-USD) and expires; version 3
@@ -46,6 +47,8 @@ Browser (pass token only) ──▶ /api/anthropic (Vercel Edge)
 | Variable | Required | Purpose |
 |---|---|---|
 | `ANTHROPIC_HOSTED_KEY` | yes | The hosted-tier Anthropic key. **Rotate this on a schedule.** |
+| `OPENAI_HOSTED_KEY` | yes | The hosted-tier OpenAI key for GPT 6.3 Astra. **Rotate this on a schedule.** |
+| `HOSTED_MODELS` | no | Optional comma-separated allowlist. If set, include `claude-opus-5-6`, `claude-sonnet-5-6`, and `gpt-6.3-astra`. |
 | `PASS_SIGNING_SECRET` | yes | HMAC secret shared by issuance + proxy. Must match `.env.local`. |
 | `PAYPAL_CLIENT_SECRET` | yes | Server-side order create/capture. Checkout fails closed without it. |
 | `PAYPAL_CLIENT_ID` | yes | PayPal REST app client ID. Server routes fail closed without it. |

@@ -15,17 +15,17 @@ afterEach(() => {
 it("models the included allowance independently from repeat price and reacts to model choice", () => {
   const plan = STUDY_PLANS[0];
   render(<PassPreview plan={plan} />);
-  expect(screen.getByText(/166 short answers/)).toBeTruthy();
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "claude-opus-5-5" } });
-  expect(screen.getByText(/59 short answers/)).toBeTruthy();
-  expect(estimateUses(0, "claude-opus-5-5").exams).toBe(0);
+  expect(screen.getByText(/95 short answers/)).toBeTruthy();
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "claude-opus-5-6" } });
+  expect(screen.getByText(/41 short answers/)).toBeTruthy();
+  expect(estimateUses(0, "claude-opus-5-6").exams).toBe(0);
   expect(screen.queryByText(/prefer monthly/)).toBeNull();
 });
 
 it("requires room for the last reservation even when an average answer costs less", () => {
-  expect(estimateUses(100_000_000, "claude-sonnet-5-5").questions).toBe(0);
-  expect(estimateUses(181_696_000, "claude-sonnet-5-5").questions).toBe(1);
-  expect(estimateUses(195_696_000, "claude-sonnet-5-5").questions).toBe(2);
+  expect(estimateUses(100_000_000, "claude-sonnet-5-6").questions).toBe(0);
+  expect(estimateUses(181_696_000, "claude-sonnet-5-6").questions).toBe(1);
+  expect(estimateUses(195_696_000, "claude-sonnet-5-6").questions).toBe(2);
 });
 
 it("records a single optional preference without contacting checkout", () => {

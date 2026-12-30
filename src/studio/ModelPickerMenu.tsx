@@ -100,7 +100,7 @@ export default function ModelPickerMenu({
           >
             <div className="model-menu-list">
               {isPro && (
-                <ModelGroup title="Claude">
+                <ModelGroup title="Smarter models">
                   {MODELS.map((m) => (
                     <ModelOption
                       key={m.id}

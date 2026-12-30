@@ -16,10 +16,11 @@ type Feedback = {
   offset: number;
 };
 
-export default function TeachBack({ notebookId, sourceIds, onCancel }: {
+export default function TeachBack({ notebookId, sourceIds, onCancel, onOpenSettings }: {
   notebookId: string;
   sourceIds?: string[];
   onCancel: () => void;
+  onOpenSettings?: () => void;
 }) {
   const settings = useCallSettings();
   const connected = useSettings((s) => s.hasKey());
@@ -83,7 +84,19 @@ Return JSON with strings "understood" (what is supported), "improve" (one miscon
         <Textarea value={answer} rows={6} maxLength={6000} disabled={busy}
           onChange={(e) => { setAnswer(e.target.value); setError(""); }} />
       </Field>
-      {!connected && <p className="text-small text-muted">Connect a model in AI Models before checking your explanation.</p>}
+      {!connected && (
+        <p className="text-small text-muted">
+          Get a Claude pass or connect another model before checking your explanation.
+          {onOpenSettings && (
+            <>
+              {" "}
+              <button type="button" className="text-brass underline underline-offset-2" onClick={onOpenSettings}>
+                See study passes
+              </button>
+            </>
+          )}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button disabled={!connected || !answer.trim() || sourceIds?.length === 0} loading={busy} onClick={() => void check()}>
           {feedback ? "Check my revision" : "Check my explanation"}

@@ -4,7 +4,7 @@ The web trial is off by default. It spends hosted model credits only after a stu
 
 ## Before enabling
 
-1. Confirm the hosted credentials, model access, provider pricing and spending ceiling. The trial uses the existing `ANTHROPIC_HOSTED_KEY`, `PASS_SIGNING_SECRET`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. The account and optional `HOSTED_MODELS` allowlist must support `claude-sonnet-5-5`. Keep the Redis counters durable and protected from eviction. Verify that only a trusted edge can set `x-real-ip`.
+1. Confirm the hosted credentials, model access, provider pricing and spending ceiling. The trial uses the existing `ANTHROPIC_HOSTED_KEY`, `PASS_SIGNING_SECRET`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. The account and optional `HOSTED_MODELS` allowlist must support `claude-sonnet-5-6`. Keep the Redis counters durable and protected from eviction. Verify that only a trusted edge can set `x-real-ip`.
 2. Set the server-only `TRIAL_BUDGET_CENTS` to an approved positive integer. Set `VITE_STUDY_TRIAL=1` at build time to show the web control. Only the server controls spending. Remove the server budget to stop new admissions immediately. `HOSTED_PROXY_OFF=1` also pauses paid traffic.
 3. Check one approved preview session with a fresh browser, a small source and an invite link. Confirm the response, citation navigation, refusal at the limit, Redis counters and provider usage before any production rollout.
 

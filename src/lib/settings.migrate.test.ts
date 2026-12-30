@@ -46,10 +46,16 @@ describe("migrateSettings", () => {
     const junk = migrateSettings({ sendKey: "space", leading: 3 }, 14);
     expect(junk).toMatchObject({ sendKey: "enter", leading: "standard" });
     expect(migrateSettings({ anthropicModel: "claude-opus-5" }, 15)).toMatchObject({
-      anthropicModel: "claude-opus-5-5",
+      anthropicModel: "claude-opus-5-6",
     });
     expect(migrateSettings({ anthropicModel: "claude-sonnet-5" }, 15)).toMatchObject({
-      anthropicModel: "claude-sonnet-5-5",
+      anthropicModel: "claude-sonnet-5-6",
+    });
+    expect(migrateSettings({ anthropicModel: "claude-sonnet-5-5" }, 17)).toMatchObject({
+      anthropicModel: "claude-sonnet-5-6",
+    });
+    expect(migrateSettings({ anthropicModel: "gpt-6.3-astra" }, 17)).toMatchObject({
+      anthropicModel: "gpt-6.3-astra",
     });
   });
 

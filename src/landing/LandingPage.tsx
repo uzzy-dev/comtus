@@ -192,7 +192,7 @@ export default function LandingPage() {
           <div className="landing-container">
             <div className="landing-section-heading landing-heading-split">
               <h2 id="landing-access-title">Claude when it counts, paid once.</h2>
-              <p>{trialEnabled() ? "After the trial, keep studying with a pass. " : ""}A pass covers Claude Opus 5.5 and Sonnet 5.5. Pay through PayPal. A pass never expires and never renews itself.</p>
+              <p>{trialEnabled() ? "After the trial, keep studying with a pass. " : ""}A pass covers Claude Opus 5.6, Sonnet 5.6 and GPT 6.3 Astra. Pay through PayPal. A pass never expires and never renews itself.</p>
             </div>
             <ul className="landing-passes">
               {STUDY_PLANS.map((plan) => (
@@ -229,7 +229,7 @@ export default function LandingPage() {
           <div className="landing-section-heading"><h2 id="landing-faq-title">Before you start</h2><p>Need a hand? <Link to="/study-companion" className="landing-text-link">Read the study guide</Link> or <button type="button" className="landing-text-button" onClick={() => setOnboardingOpen(true)}>set up your desk</button>.</p></div>
           <div className="landing-faq-list">
             <details><summary>What can I bring into a notebook?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>You can import PDFs, Word documents, plain text and Markdown, paste your notes, or add a web link. Keep related materials together so your questions and practice stay connected to the same subject.</p></details>
-            <details><summary>What does Comtus cost?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>The notebook stays on your device and needs no Comtus account. Hosted Claude Opus 5.5 and Sonnet 5.5 are sold as one-time PayPal passes, starting at $5 for a first top-up. You can also connect OpenRouter or your own provider key in AI Models.</p></details>
+            <details><summary>What does Comtus cost?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>The notebook stays on your device and needs no Comtus account. Hosted Claude Opus 5.6, Sonnet 5.6, and GPT 6.3 Astra are sold as one-time PayPal passes, starting at $3 for a first top-up. You can also connect OpenRouter or your own provider key in AI Models.</p></details>
             <details><summary>Do I need an AI account to get started?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>You can open the desk and organise a notebook before connecting a model. {trialEnabled() && "With a source added, you can try a summary and practice questions in chat. "}For ongoing AI access, choose a hosted Claude pass, OpenRouter, or your own provider key in AI Models.</p></details>
             <details><summary>How do I check an answer?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>Follow an answer’s citations to the supporting text in your sources. AI can still make mistakes, so check important claims against the original material. Your source is always part of the study process.</p></details>
             <details><summary>Can I use it for exam preparation?<CaretDown size={ICON.lg} aria-hidden="true" /></summary><p>The desk includes quizzes, mock exams, flashcards, and study guides. Build practice from your own review materials and use the answer explanations to revisit difficult topics.</p></details>

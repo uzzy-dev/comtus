@@ -384,10 +384,20 @@ export interface AudioOverviewPayload {
 export type ProviderId = "anthropic" | "openai-compatible";
 
 export type AnthropicModelId =
+  | "claude-opus-5-6"
+  | "claude-sonnet-5-6"
+  | "gpt-6.3-astra"
   | "claude-opus-5-5"
   | "claude-sonnet-5-5"
   | "claude-opus-5"
   | "claude-sonnet-5";
+
+/** Map a saved hosted-model id onto the current Smarter Models catalogue. */
+export function normalizeHostedModel(id: string | undefined): AnthropicModelId {
+  if (id === "gpt-6.3-astra") return id;
+  if (id === "claude-opus-5-6" || id === "claude-opus-5-5" || id === "claude-opus-5") return "claude-opus-5-6";
+  return "claude-sonnet-5-6";
+}
 export type Effort = "low" | "medium" | "high" | "xhigh";
 
 export interface StoredKey {

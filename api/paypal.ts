@@ -161,17 +161,24 @@ interface ServerPlan {
 }
 
 const SERVER_PLANS: Record<string, ServerPlan> = {
-  sprint: { id: "sprint", name: "Sprint Pass", price: "10.00", currency: "USD", budgetNano: 2_500_000_000, days: null },
-  scholar: { id: "scholar", name: "Scholar Pass", price: "40.00", currency: "USD", budgetNano: 10_000_000_000, days: null },
-  mastery: { id: "mastery", name: "Mastery Pass", price: "120.00", currency: "USD", budgetNano: 30_000_000_000, days: null },
+  sprint: { id: "sprint", name: "Sprint Pass", price: "6.00", currency: "USD", budgetNano: 1_500_000_000, days: null },
+  scholar: { id: "scholar", name: "Scholar Pass", price: "20.00", currency: "USD", budgetNano: 5_000_000_000, days: null },
+  mastery: { id: "mastery", name: "Mastery Pass", price: "50.00", currency: "USD", budgetNano: 12_500_000_000, days: null },
 };
 
 // The first top-up per PayPal payer is half the regular price.
-const PROMO_PRICES: Record<string, string> = { sprint: "5.00", scholar: "20.00", mastery: "60.00" };
+const PROMO_PRICES: Record<string, string> = { sprint: "3.00", scholar: "10.00", mastery: "25.00" };
 const PROMO_PLANS = Object.values(SERVER_PLANS).map((plan) => ({ ...plan, price: PROMO_PRICES[plan.id], promo: true }));
 
 // Existing orders retain the price, budget and validity they were sold with.
 const LEGACY_PLANS: ServerPlan[] = [
+  // Prices sold from 3 Nov 2026 until the student price cut.
+  { id: "sprint", name: "Sprint Pass", price: "10.00", currency: "USD", budgetNano: 2_500_000_000, days: null },
+  { id: "scholar", name: "Scholar Pass", price: "40.00", currency: "USD", budgetNano: 10_000_000_000, days: null },
+  { id: "mastery", name: "Mastery Pass", price: "120.00", currency: "USD", budgetNano: 30_000_000_000, days: null },
+  { id: "sprint", name: "Sprint Pass", price: "5.00", currency: "USD", budgetNano: 2_500_000_000, days: null, promo: true },
+  { id: "scholar", name: "Scholar Pass", price: "20.00", currency: "USD", budgetNano: 10_000_000_000, days: null, promo: true },
+  { id: "mastery", name: "Mastery Pass", price: "60.00", currency: "USD", budgetNano: 30_000_000_000, days: null, promo: true },
   // Regular prices while the first top-up was 40% off (13 Oct to 3 Nov 2026).
   { id: "sprint", name: "Sprint Pass", price: "8.33", currency: "USD", budgetNano: 2_500_000_000, days: null },
   { id: "scholar", name: "Scholar Pass", price: "33.33", currency: "USD", budgetNano: 10_000_000_000, days: null },

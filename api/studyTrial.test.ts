@@ -21,7 +21,7 @@ const network = vi.fn<typeof fetch>();
 beforeEach(() => {
   vi.stubEnv("TRIAL_BUDGET_CENTS", "105");
   vi.stubEnv("HOSTED_PROXY_OFF", "0");
-  vi.stubEnv("HOSTED_MODELS", "claude-sonnet-5-5");
+  vi.stubEnv("HOSTED_MODELS", "claude-sonnet-5-6");
   vi.stubEnv("PASS_SIGNING_SECRET", "test");
   vi.stubEnv("ANTHROPIC_HOSTED_KEY", "test");
   vi.stubEnv("UPSTASH_REDIS_REST_URL", redis);
@@ -65,7 +65,7 @@ it("reserves once, constructs a limited provider request and records referrals o
   expect(data).toEqual({ content, remaining: 2, invite: expect.stringMatching(/^[a-f0-9]{24}$/) });
   const payloads = network.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
   expect(payloads[0]).toEqual(["EVAL", expect.any(String), 4, "trial:used:" + data.invite, expect.stringMatching(/^trial:net:/), "trial:bonus:" + data.invite, "trial:total", "10"]);
-  expect(payloads[1]).toMatchObject({ model: "claude-sonnet-5-5", max_tokens: 640 });
+  expect(payloads[1]).toMatchObject({ model: "claude-sonnet-5-6", max_tokens: 640 });
   expect(payloads[1]).not.toHaveProperty("tools");
   expect(payloads[1].messages[0].content[0].source.data).toBe(excerpts[0]);
   expect(payloads[2]).toContain("trial:bonus:" + invite);

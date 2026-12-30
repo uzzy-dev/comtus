@@ -26,6 +26,7 @@ import {
   API_ORIGIN,
   EFFORTS,
   MODELS,
+  hostedModelTitle,
   COMPAT_PRESETS,
   validateConnection,
   listCompatModels,
@@ -118,6 +119,7 @@ export default function SettingsModal({
       if (snap.provider === "anthropic" || !useSettings.getState().hasKey()) {
         setSettingsMode("smarter");
       }
+      if (initialTab === "models") trackEvent("models_opened");
     }
   }, [open, initialTab]);
 
@@ -373,7 +375,7 @@ export default function SettingsModal({
                   ? "Zero technical setup"
                   : settingsMode === "advanced"
                     ? "Saved keys and endpoints"
-                    : "Managed Claude passes"}
+                    : "Managed study passes"}
               </span>
             </div>
 
@@ -427,6 +429,7 @@ export default function SettingsModal({
                 onClick={() => {
                   setSettingsMode("smarter");
                   set({ provider: "anthropic" });
+                  trackEvent("smarter_tab");
                 }}
                 className={`flex items-center justify-center gap-2 rounded-[var(--radius-dialog)] py-2.5 px-3 text-small font-medium transition-all active:scale-[0.98] ${
                   settingsMode === "smarter"
@@ -437,7 +440,7 @@ export default function SettingsModal({
                 <Crown size={ICON.md} weight={settingsMode === "smarter" ? "fill" : "regular"} className="text-brass" />
                 <span>Smarter models</span>
                 <span className="rounded-[var(--radius-pill)] bg-brass/20 border border-brass/35 px-1.5 py-0.2 text-label text-brass font-semibold">
-                  Opus 5.5
+                  Hosted
                 </span>
               </button>
             </div>
@@ -645,7 +648,7 @@ export default function SettingsModal({
               {/* Back to Starter mode banner */}
               <div className="flex items-center justify-between gap-3 text-small">
                 <p className="text-muted">
-                  {isWeb ? "This panel is for a provider key you already have. Hosted Claude lives under Smarter models." : "Your key stays on this device. Save & test before it is used for study."}
+                  {isWeb ? "This panel is for a provider key you already have. Hosted models live under Smarter models." : "Your key stays on this device. Save & test before it is used for study."}
                 </p>
                 <button
                   type="button"
@@ -659,7 +662,7 @@ export default function SettingsModal({
               {isWeb && !advancedOpen ? (
                 <div className="rounded-[var(--radius-dialog)] border border-hairline bg-surface/40 p-4 space-y-3">
                   <p className="text-small text-muted leading-relaxed">
-                    Already pay for an AI key elsewhere and want to use it here? Hosted Claude is under Smarter models. This panel is for a key you already have.
+                    Already pay for an AI key elsewhere and want to use it here? Hosted models are under Smarter models. This panel is for a key you already have.
                   </p>
                   <button
                     type="button"
@@ -964,7 +967,7 @@ export default function SettingsModal({
                               </span>
                             </div>
                             <div className="text-label text-muted">
-                              Powered by Claude Opus 5.5 & Sonnet 5.5 reasoning models
+                              Powered by Claude Opus 5.6, Sonnet 5.6, and GPT 6.3 Astra
                             </div>
                           </div>
                         </div>
@@ -977,7 +980,7 @@ export default function SettingsModal({
                       {passInfo && <PassBalance key={passToken} token={passToken} />}
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span className="text-label text-muted">
-                          Active model: <span className="text-brass">{draft.anthropicModel === "claude-sonnet-5-5" ? "Claude Sonnet 5.5" : "Claude Opus 5.5"}</span>
+                          Active model: <span className="text-brass">{hostedModelTitle(draft.anthropicModel)}</span>
                         </span>
                         <button
                           type="button"
@@ -1001,7 +1004,7 @@ export default function SettingsModal({
                       <div className="flex items-center gap-2">
                         <Crown size={ICON.lg} className="text-brass shrink-0" />
                         <span className="font-display text-lead font-bold text-ink">
-                          Smarter models: Claude Opus 5.5 and Sonnet 5.5
+                          Smarter models: Claude 5.6 and GPT 6.3 Astra
                         </span>
                       </div>
                       <span className="self-start sm:self-auto rounded-[var(--radius-pill)] border border-hairline bg-ink/[0.04] px-2.5 py-0.5 text-label font-medium text-muted">
@@ -1010,7 +1013,7 @@ export default function SettingsModal({
                     </div>
 
                     <p className="text-small leading-relaxed text-muted">
-                      {isWeb ? "The most careful models for mock exams and hard topics. Pay once with PayPal, no setup needed." : "Unlock hosted Claude Opus 5.5 and Sonnet 5.5 for deep synthesis, mock exams, and slide generation. Instant activation via PayPal with no API setup or recurring subscription."}
+                      {isWeb ? "The most careful models for mock exams and hard topics. Pay once with PayPal, no setup needed." : "Unlock hosted Claude Opus 5.6, Sonnet 5.6, and GPT 6.3 Astra for deep synthesis, mock exams, and slide generation. Instant activation via PayPal with no API setup or recurring subscription."}
                     </p>
                     <p className="text-body text-ink">{FIRST_TOPUP_OFFER}</p>
 
@@ -1113,7 +1116,7 @@ export default function SettingsModal({
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <div className="field-label">Claude model</div>
+                  <div className="field-label">Hosted model</div>
                   {!isWeb && <span className="font-mono text-label text-muted">1M context window</span>}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1135,7 +1138,7 @@ export default function SettingsModal({
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-body text-ink">Claude {m.label}</span>
+                            <span className="font-medium text-body text-ink">{hostedModelTitle(m.id)}</span>
                             {!isWeb && (
                             <span className="rounded bg-brass/20 border border-brass/30 px-1.5 py-0.5 font-mono text-label text-brass">
                               {m.ctx}

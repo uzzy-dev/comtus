@@ -1,8 +1,12 @@
-/** Nano-USD (1e-9 USD) per token. Anthropic list prices as of 2026-10-13.
- *  The same table is copied in api/anthropic.ts. credits.test.ts fails if they diverge. */
+/** Nano-USD (1e-9 USD) per token. Claude 5.6 list prices as of 2026-12-21;
+ *  GPT 6.3 Astra list prices as of the OpenAI model card. The same table is
+ *  copied in api/anthropic.ts. credits.test.ts fails if they diverge. */
 export const CREDIT_MARKUP = 2;
 
 export const MODEL_RATES = {
+  "claude-opus-5-6": { input: 4000, cacheWrite5m: 5000, cacheWrite1h: 8000, cacheRead: 200, output: 20000 },
+  "claude-sonnet-5-6": { input: 2000, cacheWrite5m: 2500, cacheWrite1h: 4000, cacheRead: 200, output: 10000 },
+  "gpt-6.3-astra": { input: 8000, cacheWrite5m: 10000, cacheWrite1h: 20000, cacheRead: 400, output: 40000 },
   "claude-opus-5-5": { input: 5000, cacheWrite5m: 6250, cacheWrite1h: 10000, cacheRead: 500, output: 25000 },
   "claude-sonnet-5-5": { input: 2000, cacheWrite5m: 2500, cacheWrite1h: 4000, cacheRead: 200, output: 10000 },
   "claude-opus-5": { input: 5000, cacheWrite5m: 6250, cacheWrite1h: 10000, cacheRead: 500, output: 25000 },
@@ -53,6 +57,29 @@ export function costNano(usage: TokenUsage, model: string): number {
     whole(usage.cache_read_input_tokens) * rate.cacheRead +
     whole(usage.output_tokens) * rate.output
   );
+}
+
+export interface OpenAIUsage {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  prompt_tokens_details?: {
+    cached_tokens?: number;
+    cache_write_tokens?: number;
+  };
+}
+
+/** Map Chat Completions usage onto the hosted TokenUsage shape. */
+export function tokenUsageFromOpenAI(usage: OpenAIUsage): TokenUsage {
+  const prompt = whole(usage.prompt_tokens);
+  const cached = whole(usage.prompt_tokens_details?.cached_tokens);
+  const written = whole(usage.prompt_tokens_details?.cache_write_tokens);
+  const uncached = Math.max(0, prompt - cached);
+  return {
+    input_tokens: Math.max(0, uncached - written),
+    output_tokens: usage.completion_tokens,
+    cache_read_input_tokens: cached,
+    cache_creation_input_tokens: written,
+  };
 }
 
 /** Worst case before the reply: no cache discount, output at the cap. */

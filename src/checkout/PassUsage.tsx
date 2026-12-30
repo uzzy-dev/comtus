@@ -22,7 +22,7 @@ export function estimateUses(budget: number, model: string) {
 }
 
 function Estimates({ budget }: { budget: number }) {
-  const [model, setModel] = useState("claude-sonnet-5-5");
+  const [model, setModel] = useState("claude-sonnet-5-6");
   const { questions, quizzes, exams } = estimateUses(budget, model);
   return (
     <div className="space-y-2 text-small">
@@ -30,8 +30,9 @@ function Estimates({ budget }: { budget: number }) {
         Estimate for
         <select className="rounded-[var(--radius-field)] border border-hairline bg-surface px-2 py-1 text-ink"
           value={model} onChange={(e) => setModel(e.target.value)}>
-          <option value="claude-sonnet-5-5">Sonnet 5.5</option>
-          <option value="claude-opus-5-5">Opus 5.5</option>
+          <option value="claude-sonnet-5-6">Sonnet 5.6</option>
+          <option value="claude-opus-5-6">Opus 5.6</option>
+          <option value="gpt-6.3-astra">GPT 6.3 Astra</option>
         </select>
       </label>
       <p aria-live="polite" className="tabular-nums">

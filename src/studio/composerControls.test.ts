@@ -62,9 +62,10 @@ describe("stepFromTrackX", () => {
 
 describe("modelLabelFor", () => {
   it("formats curated Claude and compatible model ids without mangled version digits", () => {
-    expect(modelLabelFor("anthropic", "claude-sonnet-5-5")).toBe("Sonnet 5.5");
-    expect(modelLabelFor("openai-compatible", "claude-sonnet-5-5")).toBe("Sonnet 5.5");
-    expect(modelLabelFor("openai-compatible", "anthropic/claude-opus-5-5")).toBe("Opus 5.5");
+    expect(modelLabelFor("anthropic", "claude-sonnet-5-6")).toBe("Sonnet 5.6");
+    expect(modelLabelFor("openai-compatible", "claude-sonnet-5-5")).toBe("Sonnet 5.6");
+    expect(modelLabelFor("openai-compatible", "anthropic/claude-opus-5-5")).toBe("Opus 5.6");
+    expect(modelLabelFor("anthropic", "gpt-6.3-astra")).toBe("GPT 6.3 Astra");
     expect(modelLabelFor("openai-compatible", "openrouter/free")).toBe("Auto");
     expect(modelLabelFor("openai-compatible", "deepseek/deepseek-r1:free")).toBe("Deep thinking");
     expect(modelLabelFor("openai-compatible", "nvidia/nemotron-3.5-lightning:free")).toBe("Fast questions");

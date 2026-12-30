@@ -25,19 +25,19 @@ export const STUDY_PLANS: StudyPlan[] = [
   {
     id: "sprint",
     name: "Sprint Pass",
-    price: "5.00",
-    regularPrice: "10.00",
-    amount: 5,
-    budgetNano: budgetNanoForPrice("5.00"),
+    price: "3.00",
+    regularPrice: "6.00",
+    amount: 3,
+    budgetNano: budgetNanoForPrice("3.00"),
     desc: "Focused exam prep and chapter review.",
   },
   {
     id: "scholar",
     name: "Scholar Pass",
-    price: "20.00",
-    regularPrice: "40.00",
-    amount: 20,
-    budgetNano: budgetNanoForPrice("20.00"),
+    price: "10.00",
+    regularPrice: "20.00",
+    amount: 10,
+    budgetNano: budgetNanoForPrice("10.00"),
     badge: "Popular",
     popular: true,
     desc: "Study sessions, mock exams, and synthesis.",
@@ -45,10 +45,10 @@ export const STUDY_PLANS: StudyPlan[] = [
   {
     id: "mastery",
     name: "Mastery Pass",
-    price: "60.00",
-    regularPrice: "120.00",
-    amount: 60,
-    budgetNano: budgetNanoForPrice("60.00"),
+    price: "25.00",
+    regularPrice: "50.00",
+    amount: 25,
+    budgetNano: budgetNanoForPrice("25.00"),
     desc: "Deep research, thesis work, and intensive board review.",
   },
 ];
@@ -96,8 +96,11 @@ export function planTierForPass(info: DecodedPass): StudyPlan["id"] {
     if (info.requests >= 200) return "scholar";
     return "sprint";
   }
-  if (info.budgetNano === budgetNanoForPrice("20.00")) return "scholar";
-  if (info.budgetNano >= budgetNanoForPrice("14.99")) return "mastery";
-  if (info.budgetNano >= budgetNanoForPrice("6.99")) return "scholar";
+  if (
+    info.budgetNano === budgetNanoForPrice("10.00") ||
+    info.budgetNano === 10_000_000_000 ||
+    info.budgetNano === budgetNanoForPrice("6.99")
+  ) return "scholar";
+  if (info.budgetNano >= budgetNanoForPrice("25.00") || info.budgetNano >= budgetNanoForPrice("14.99")) return "mastery";
   return "sprint";
 }

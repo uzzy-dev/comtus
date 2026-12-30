@@ -70,11 +70,11 @@ export default function FreeLimitWarningModal({
             <div className="flex items-center gap-2">
               <Crown size={ICON.lg} className="text-brass shrink-0" />
               <span className="font-display text-body font-bold text-ink">
-                Hosted Claude passes
+                Hosted study passes
               </span>
             </div>
             <p className="mt-1 text-small text-muted leading-relaxed">
-              Keep studying with Claude Opus 5.5 and Sonnet 5.5. Passes start at <strong>$5</strong> for your first top-up (50% off).
+              Keep studying with Claude 5.6 and GPT 6.3 Astra. Passes start at <strong>$3</strong> for your first top-up (50% off).
             </p>
           </div>
           <button

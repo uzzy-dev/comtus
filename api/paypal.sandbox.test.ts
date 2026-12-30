@@ -31,7 +31,7 @@ describe.skipIf(process.env.COMTUS_SANDBOX_CHECK !== "1")("PayPal sandbox checko
     expect(response.ok).toBe(true);
     const order = await response.json() as { status: string; purchase_units: Array<{ custom_id: string; amount: { value: string; currency_code: string } }> };
     expect(order.status).toBe("CREATED");
-    expect(order.purchase_units).toMatchObject([{ custom_id: "comtus:sprint", amount: { value: "10.00", currency_code: "USD" } }]);
+    expect(order.purchase_units).toMatchObject([{ custom_id: "comtus:sprint", amount: { value: "6.00", currency_code: "USD" } }]);
   }, 30_000);
 
   it.skipIf(!process.env.COMTUS_SANDBOX_APPROVED_ORDER)("applies the first-purchase offer, captures, and restores an approved sandbox order", async () => {
@@ -82,10 +82,10 @@ describe.skipIf(process.env.COMTUS_SANDBOX_CHECK !== "1")("PayPal sandbox checko
     try {
       const prepared = await call("prepare-order", { orderId, planId: "sprint" });
       expect(prepared.status).toBe(200);
-      expect(prepared.body).toMatchObject({ price: "5.00", discounted: true });
+      expect(prepared.body).toMatchObject({ price: "3.00", discounted: true });
       const captured = await call("capture-order", { orderId, planId: "sprint", reviewToken: prepared.body.reviewToken });
       expect(captured.status).toBe(200);
-      expect(captured.body).toMatchObject({ budgetNano: 2_500_000_000, expiresDays: null });
+      expect(captured.body).toMatchObject({ budgetNano: 1_500_000_000, expiresDays: null });
       const recovered = await call("recover", { orderId });
       expect(recovered.status).toBe(200);
       expect(recovered.body.passToken).toBe(captured.body.passToken);
