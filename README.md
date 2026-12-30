@@ -149,12 +149,5 @@ src/lib/         db, retrieval, llm client, import pipeline, settings, ollama
 src/checkout/    Hosted Smarter Models checkout
 api/             Vercel edge functions (anthropic proxy, paypal, search, relay, report)
 src-tauri/       Desktop wrapper
-promo/           Remotion films, including the how-it-works explainer (promo/src/how)
 ```
-</details>
-
-<details>
-<summary><b>The how-it-works animation</b></summary>
-
-The animation at the top of this page is code. It is a Remotion composition in [`promo/src/how`](promo/src/how), drawn with the app's own tokens, fonts and Compad sprite. Its README has the render and GIF commands.
 </details>
